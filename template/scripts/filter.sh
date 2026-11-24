@@ -18,7 +18,7 @@ result=$(git -C "$root" diff --cached -U0 --no-color -- memory \
       rest="$l"
       if [ -f "$root/scripts/filter-allow.txt" ]; then
         while IFS= read -r e; do
-          case "$e" in ''|'#'*) continue ;; esac
+          case "$e" in (''|'#'*) continue ;; esac  # leading paren required by bash 3.2 (macOS) inside $( )
           rest="${rest//"$e"/}"   # only the allowed text is ignored, not the whole line
         done < "$root/scripts/filter-allow.txt"
       fi
