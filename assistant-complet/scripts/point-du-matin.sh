@@ -40,10 +40,16 @@ matiere="$travail/matiere.md"
 consigne="$(cat "$depot/scripts/point-du-matin-prompt.md")
 
 Date du jour : $jour ($(date +%A)).
+Dossier de travail, le seul où tu peux écrire : $depot (chemins complets à partir de lui).
+Pas de Bash dans cette tâche : lis avec Read, Grep et Glob, écris avec Write et Edit.
 Matière (lecture seule, hors dépôt) : $matiere"
 
-claude -p "$consigne" --model opus --strict-mcp-config --add-dir "$travail" \
-  --allowedTools Read Glob Grep WebSearch "Edit(/$depot/$dossier/**)"
+# Réglages du projet seulement et mode « dontAsk » : tout ce qui n'est pas listé est refusé.
+# Sans ces deux options, tes réglages personnels (~/.claude/settings.json) s'ajoutent à la liste
+# et peuvent l'élargir (mode auto, Bash permis).
+claude -p "$consigne" --model opus --setting-sources project --permission-mode dontAsk --strict-mcp-config --add-dir "$travail" \
+  --allowedTools Read Glob Grep WebSearch "Edit(/$depot/$dossier/**)" \
+  --disallowedTools Bash
 code=$?
 mail="$dossier/$jour.html"
 if [ "$code" -ne 0 ] || [ ! -s "$mail" ]; then

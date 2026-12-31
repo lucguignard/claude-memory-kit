@@ -22,11 +22,20 @@ journal="$HOME/Assistant/logs/outillage.log"
 banc="$(mktemp -d)"; cp scripts/teste-gardes.py "$banc/" 2>/dev/null
 python3 -I "$banc/teste-gardes.py" --depot "$depot" --echecs > "$banc/avant" 2>/dev/null
 
+# Dossier temporaire des téléchargements, effacé à la fin (la tâche n'a pas le droit de supprimer).
+temporaire="$(mktemp -d "$depot/tmp-outillage.XXXXXX")" || exit 1
+trap 'rm -rf "$temporaire"' EXIT
+
 consigne="$(cat scripts/outillage-prompt.md)
 
-Date du jour : $jour. Rapport d'audit : \`$rapport\`."
+Date du jour : $jour. Rapport d'audit : \`$rapport\`.
+Dossier de travail, le seul où tu peux écrire : $depot (chemins complets à partir de lui). Dossier temporaire pour les git clone, effacé tout seul à la fin : $temporaire
+Commandes : une par appel, sans enchaînement (&&, ;, |), boucle, redirection ni « cat > ». Permises : git clone, mkdir, cp, chmod +x, ls, jq, bash -n, claude plugin, claude mcp list. Tout le reste est refusé : fichiers avec Write et Edit, lecture avec Read, Grep et Glob."
 
-claude -p "$consigne" --model sonnet --strict-mcp-config \
+# Réglages du projet seulement et mode « dontAsk » : tout ce qui n'est pas listé est refusé.
+# Sans ces deux options, tes réglages personnels (~/.claude/settings.json) s'ajoutent à la liste
+# et peuvent l'élargir (mode auto, Bash permis).
+claude -p "$consigne" --model sonnet --setting-sources project --permission-mode dontAsk --strict-mcp-config \
   --allowedTools Read Glob Grep WebFetch WebSearch \
   "Edit(/$depot/.claude/**)" "Edit(/$depot/scripts/**)" "Edit(/$depot/Pro/audit/**)" "Edit(/$depot/Pro/veille/**)" "Edit(~/.claude/settings.json)" \
   "Bash(git clone:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(chmod +x:*)" "Bash(ls:*)" "Bash(jq:*)" "Bash(bash -n:*)" \

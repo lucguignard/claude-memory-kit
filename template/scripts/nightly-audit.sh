@@ -48,11 +48,17 @@ grep -q "^## Session" "$material" || { echo "Audit: no conversation in the last 
 
 prompt="$(cat "$KIT_ROOT/scripts/audit-prompt.md")
 
-Today: $(date +%F). Day audited: $day.
+Today: $(date +%F) ($(date +%A)). Day audited: $day.
+Working folder, the only place you can write: $KIT_ROOT (use full paths from there).
+No Bash in this task: read with Read, Grep and Glob, write with Write and Edit.
 Conversations to audit (read-only, outside the repo): $material"
 
-claude -p "$prompt" --model "$NIGHT_MODEL" --strict-mcp-config --add-dir "$work" \
-  --allowedTools Read Glob Grep "Edit(/$KIT_ROOT/memory/**)" "Write(/$KIT_ROOT/memory/**)"
+# Project settings only, and "dontAsk" mode: anything not listed is refused.
+# Without these two options, your personal settings (~/.claude/settings.json) add to the list
+# and can widen it (auto mode, Bash allowed).
+claude -p "$prompt" --model "$NIGHT_MODEL" --setting-sources project --permission-mode dontAsk --strict-mcp-config --add-dir "$work" \
+  --allowedTools Read Glob Grep "Edit(/$KIT_ROOT/memory/**)" "Write(/$KIT_ROOT/memory/**)" \
+  --disallowedTools Bash
 code=$?
 [ "$code" -ne 0 ] && "$KIT_ROOT/scripts/notify.sh" "Audit failed" "The nightly audit failed (exit $code)."
 

@@ -499,7 +499,7 @@ Settings live in `kit.conf`: time zone, ntfy topic, model for the night jobs (So
 <summary><b>Safety model</b></summary>
 
 - Nothing leaves your machine except what Claude Code itself sends, and the optional ntfy alerts (generic text, no conversation content).
-- Unattended runs use explicit `--allowedTools` lists, no MCP servers (`--strict-mcp-config`), and cannot touch `CLAUDE.md`, the autosave or the filter.
+- Unattended runs use explicit `--allowedTools` lists, refuse everything else (`--permission-mode dontAsk`), ignore your personal settings (`--setting-sources project`, so they cannot widen the list) and load no MCP servers (`--strict-mcp-config`). `CLAUDE.md`, the autosave and the filter are off-limits to their editing tools. It is a permission list, not a sandbox: the two install jobs keep `cp`, `git clone` and the like.
 - Claude Code protects `.claude/` from unattended edits; the kit respects that and stages changes in `staged/<date>/`. The next interactive session shows them and asks you before connecting anything.
 - The filter is a safety net, not a guarantee: keep real secrets in a password manager.
 

@@ -36,11 +36,17 @@ done
 prompt="$(cat "$KIT_ROOT/scripts/radar-prompt.md")
 
 Today: $(date +%F). Working day analysed: $day.
+Working folder, the only place you can write: $KIT_ROOT (use full paths from there).
+No Bash in this task: read with Read, Grep and Glob, write with Write and Edit. Pages and repositories: WebFetch.
 Material (read-only, outside the repo): $material"
 
-claude -p "$prompt" --model "$NIGHT_MODEL" --strict-mcp-config --add-dir "$work" \
+# Project settings only, and "dontAsk" mode: anything not listed is refused.
+# Without these two options, your personal settings (~/.claude/settings.json) add to the list
+# and can widen it (auto mode, Bash allowed).
+claude -p "$prompt" --model "$NIGHT_MODEL" --setting-sources project --permission-mode dontAsk --strict-mcp-config --add-dir "$work" \
   --allowedTools Read Glob Grep WebSearch WebFetch \
-  "Edit(/$KIT_ROOT/memory/radar/**)" "Write(/$KIT_ROOT/memory/radar/**)"
+  "Edit(/$KIT_ROOT/memory/radar/**)" "Write(/$KIT_ROOT/memory/radar/**)" \
+  --disallowedTools Bash
 code=$?
 if [ "$code" -ne 0 ] || [ ! -f "memory/radar/$(date +%F).md" ]; then
   "$KIT_ROOT/scripts/notify.sh" "Radar failed" "The morning radar did not write today's note (exit $code)."

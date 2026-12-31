@@ -14,11 +14,20 @@ grep -A50 "^## Tooling needs" "$report" | sed '1d;/^## /,$d' | grep -q '^- ' || 
 before="$(git rev-parse HEAD 2>/dev/null)"
 log="$HOME/.cache/claude-memory-kit-tooling.log"; mkdir -p "$(dirname "$log")"
 
+# Temporary folder for downloads, deleted at the end (the job itself is not allowed to delete).
+tmpdir="$(mktemp -d "$KIT_ROOT/tmp-tooling.XXXXXX")" || exit 1
+trap 'rm -rf "$tmpdir"' EXIT
+
 prompt="$(cat scripts/self-tooling-prompt.md)
 
-Today: $day. Audit report: \`$report\`. Staging folder: \`staged/$day/\`."
+Today: $day. Audit report: \`$report\`. Staging folder: \`staged/$day/\`.
+Working folder, the only place you can write: $KIT_ROOT (use full paths from there). Temporary folder for git clone, deleted automatically at the end: $tmpdir
+Commands: one per call, no chaining (&&, ;, |), loop, redirection or 'cat >'. Allowed: git clone, mkdir, cp, chmod +x, ls, jq, bash -n. Everything else is refused: write files with Write and Edit, read with Read, Grep and Glob."
 
-claude -p "$prompt" --model "$NIGHT_MODEL" --strict-mcp-config \
+# Project settings only, and "dontAsk" mode: anything not listed is refused.
+# Without these two options, your personal settings (~/.claude/settings.json) add to the list
+# and can widen it (auto mode, Bash allowed).
+claude -p "$prompt" --model "$NIGHT_MODEL" --setting-sources project --permission-mode dontAsk --strict-mcp-config \
   --allowedTools Read Glob Grep WebFetch WebSearch \
   "Edit(/$KIT_ROOT/scripts/**)" "Write(/$KIT_ROOT/scripts/**)" "Edit(/$KIT_ROOT/staged/**)" "Write(/$KIT_ROOT/staged/**)" \
   "Edit(/$KIT_ROOT/memory/audit/**)" "Edit(/$KIT_ROOT/memory/radar/**)" "Write(/$KIT_ROOT/memory/radar/**)" \

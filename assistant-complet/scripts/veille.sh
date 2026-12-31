@@ -45,16 +45,27 @@ done
 consigne="$(cat "$depot/scripts/veille-prompt.md")
 
 Date du jour : $(date +%F). Jour de travail analysé : $jour.
+Dossier de travail, le seul où tu peux écrire : $depot (chemins complets à partir de lui).
+Pas de Bash dans cette tâche : lis avec Read, Grep et Glob, écris avec Write et Edit. Pages et dépôts : WebFetch.
 Matière à analyser (lecture seule, hors dépôt) : $matiere"
 
-claude -p "$consigne" --model sonnet --strict-mcp-config --add-dir "$travail" \
+# Réglages du projet seulement et mode « dontAsk » : tout ce qui n'est pas listé est refusé.
+# Sans ces deux options, tes réglages personnels (~/.claude/settings.json) s'ajoutent à la liste
+# et peuvent l'élargir (mode auto, Bash permis).
+claude -p "$consigne" --model sonnet --setting-sources project --permission-mode dontAsk --strict-mcp-config --add-dir "$travail" \
   --allowedTools Read Glob Grep WebSearch WebFetch Agent SearchSkills SearchPlugins ListSkills \
-  "Edit(/$depot/Pro/veille/**)" "Edit(/$depot/Perso/veille/**)"
+  "Edit(/$depot/Pro/veille/**)" "Edit(/$depot/Perso/veille/**)" \
+  --disallowedTools Bash
 code=$?
 # Alerte téléphone si la veille a échoué ou n'a pas écrit la note du jour.
 if [ "$code" -ne 0 ] || [ ! -f "Pro/veille/$(date +%F).md" ]; then
   "$depot/scripts/alerte-echec.sh" "Veille en échec" "La veille de 6 h n'a pas produit sa note du jour (code $code)."
 fi
+
+# Le JSON lu par la page du matin est contrôlé ici : la tâche n'a pas Bash.
+for f in Pro/veille/"$(date +%F)"*.json Perso/veille/"$(date +%F)"*.json; do
+  [ -f "$f" ] && ! jq empty "$f" 2>/dev/null && "$depot/scripts/alerte-echec.sh" "Veille illisible" "Le fichier $f n'est pas un JSON valide."
+done
 
 # Filet de sécurité si le hook Stop n'a pas committé (le filtre s'applique).
 echo '{}' | "$depot/scripts/sauvegarde.sh"

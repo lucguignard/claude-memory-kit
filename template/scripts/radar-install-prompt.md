@@ -12,7 +12,7 @@ KIT-INSTALL — The user asked to install one item of their AI radar. You run un
 
 ## Autonomy
 - Decide alone: licence (read it; MIT, Apache, BSD or an Anthropic licence = OK), placeholder content, choice between two options (take the safest and say which).
-- What Claude Code forbids you to write (`.claude/`, `~/.claude/settings.json`, `~/.claude.json`, MCP config): prepare the complete files in the staging folder given at the end, at the same relative paths, with a `README.md` (exact steps, test, undo). The next interactive session connects it after the user confirms. Then answer **STAGED**.
+- What Claude Code forbids you to write (`.claude/`, `~/.claude/settings.json`, `~/.claude.json`, MCP config): prepare the complete files in the staging folder given at the end, at the same relative paths but in a `claude/` folder without the dot (any `.claude/` folder is refused, even here), with a `README.md` (real path of each file, exact steps, test, undo). The next interactive session connects it after the user confirms. Then answer **STAGED**.
 - Dependencies: install them inside the tool's own folder (`npm install`, `python3 -m venv .venv`). If a command is refused, put it in the staging README and answer STAGED.
 - NEEDS_YOU only if the user is truly required: sudo, account, login, key, payment, a choice with no sensible default.
 

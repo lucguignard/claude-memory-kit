@@ -16,16 +16,25 @@ resultat="$appli/data/resultats/${date}_${portee}_${n}.json"
 journal="$appli/data/installations.log"
 titre="$(jq -r --argjson n "$n" '.elements[] | select(.n == $n) | .titre' "$dossier/$date.json")"
 
+# Dossier temporaire des téléchargements, effacé à la fin (la tâche n'a pas le droit de supprimer).
+temporaire="$(mktemp -d "$depot/tmp-veille.XXXXXX")" || exit 1
+trap 'rm -rf "$temporaire"' EXIT
+
 consigne="$(cat scripts/veille-installe-prompt.md)
 
-Élément à installer : n°$n de \`$dossier/$date.json\` (note complète : \`$dossier/$date.md\`)."
+Élément à installer : n°$n de \`$dossier/$date.json\` (note complète : \`$dossier/$date.md\`).
+Dossier de travail, le seul où tu peux écrire : $depot (chemins complets à partir de lui). Dossier temporaire pour les git clone, effacé tout seul à la fin : $temporaire
+Commandes : une par appel, sans enchaînement (&&, ;, |), boucle, redirection ni « cat > ». Permises : git clone, mkdir, cp (fichier par fichier si cp -r est refusé), chmod +x, ls, jq, bash -n, npm install, python3 -m venv, claude plugin, claude mcp list. Tout le reste est refusé : fichiers avec Write et Edit, lecture avec Read, Grep et Glob."
 
-sortie="$(claude -p "$consigne" --model sonnet --strict-mcp-config \
+# Réglages du projet seulement et mode « dontAsk » : tout ce qui n'est pas listé est refusé.
+# Sans ces deux options, tes réglages personnels (~/.claude/settings.json) s'ajoutent à la liste
+# et peuvent l'élargir (mode auto, Bash permis).
+sortie="$(claude -p "$consigne" --model sonnet --setting-sources project --permission-mode dontAsk --strict-mcp-config \
   --allowedTools Read Glob Grep WebFetch WebSearch \
   "Edit(/$depot/.claude/**)" "Edit(/$depot/scripts/**)" "Edit(/$depot/Pro/veille/**)" "Edit(/$depot/Perso/veille/**)" "Edit(~/.claude/settings.json)" \
   "Bash(git clone:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(chmod +x:*)" "Bash(ls:*)" "Bash(jq:*)" \
-  "Bash(claude plugin:*)" "Bash(claude mcp list:*)" "Bash(mktemp:*)" "Bash(npm install:*)" "Bash(npm i:*)" \
-  "Bash(python3 -m venv:*)" "Bash(*/.venv/bin/pip install:*)" "Bash(bash -n:*)" "Edit(/$depot/Pro/preferences.md)" 2>>"$journal")"
+  "Bash(claude plugin:*)" "Bash(claude mcp list:*)" "Bash(npm install:*)" "Bash(npm i:*)" \
+  "Bash(python3 -m venv:*)" "Bash(bash -n:*)" "Edit(/$depot/Pro/preferences.md)" 2>>"$journal")"
 { echo "=== $(date '+%F %T') $date $portee $n"; echo "$sortie"; } >> "$journal"
 
 # Dernière ligne attendue : STATUT: INSTALLE|BESOIN|ECHEC — explication courte.

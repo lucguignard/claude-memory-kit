@@ -63,12 +63,19 @@ grep -q "^## Session" "$matiere" || { echo "Audit : aucune conversation sur les 
 
 consigne="$(cat "$depot/scripts/audit-prompt.md")
 
-Date du jour : $(date +%F). Jour analysé : $jour.
+Date du jour : $(date +%F) ($(date +%A)). Jour analysé : $jour.
+Dossier de travail, le seul où tu peux écrire : $depot (chemins complets à partir de lui).
+Pas de Bash dans cette tâche : lis avec Read, Grep et Glob, écris avec Write et Edit.
+Taille actuelle (plafond 16 000 octets) : $(cd Pro && wc -c preferences.md preferences-creation.md 2>/dev/null | head -2 | awk '{print $2 " " $1}' | paste -sd ',' -).
 Conversations à auditer (lecture seule, hors dépôt) : $matiere"
 
-claude -p "$consigne" --model sonnet --strict-mcp-config --add-dir "$travail" \
+# Réglages du projet seulement et mode « dontAsk » : tout ce qui n'est pas listé est refusé.
+# Sans ces deux options, tes réglages personnels (~/.claude/settings.json) s'ajoutent à la liste
+# et peuvent l'élargir (mode auto, Bash permis).
+claude -p "$consigne" --model sonnet --setting-sources project --permission-mode dontAsk --strict-mcp-config --add-dir "$travail" \
   --allowedTools Read Glob Grep \
-  "Edit(/$depot/Pro/**)" "Edit(/$depot/Perso/**)"
+  "Edit(/$depot/Pro/**)" "Edit(/$depot/Perso/**)" \
+  --disallowedTools Bash
 code=$?
 # Alerte téléphone si l'audit a échoué.
 [ "$code" -ne 0 ] && "$depot/scripts/alerte-echec.sh" "Audit en échec" "L'audit de 5 h a échoué (code $code)."
