@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.3.0 — 2026-12-31
-- New `assistant-complet/` folder (in French): cleaned copy of the full assistant, with its rules, 24 skills, 3 agents, guards, night jobs, 8 apps, remote access, PC wake-up, backups and how-to notes. Separate installer (`installe.sh`), credits and third-party licenses included.
+- New `assistant-complet/` folder (in French): cleaned copy of the full assistant, with its rules, 24 skills, 3 agents, guards, night jobs, 9 apps, remote access, PC wake-up, backups and how-to notes. Separate installer (`installe.sh`), credits and third-party licenses included.
+- READMEs: full tool catalogue sorted by use. New root `CLAUDE.md`: guide for the Claude of anyone opening this repository.
 - `filter.sh`: fixed for bash 3.2 (macOS). Base kit install and hooks tested on a Mac.
 
 ## 0.2.0 — 2026-11-24

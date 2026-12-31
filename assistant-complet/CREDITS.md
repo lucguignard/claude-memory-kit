@@ -21,7 +21,10 @@ Le reste du dossier est sous licence MIT (fichier `LICENSE` du dépôt). Merci a
 - PlainBoard : tableau des chantiers en simple Markdown.
 
 ## Polices (SIL Open Font License 1.1)
-Anton, Barlow et Barlow Condensed (tournoi) ; Big Shoulders et Figtree (courses) ; Urbanist (aujourdhui).
+Anton, Barlow et Barlow Condensed (tournoi) ; Big Shoulders et Figtree (courses) ; Urbanist (aujourdhui). Bricolage Grotesque et Plus Jakarta Sans (accord) sont chargées chez Google Fonts, non recopiées.
+
+## Chargé en ligne, non recopié
+[lamejs](https://github.com/zhuker/lamejs) 1.2.1 (LGPL-3.0) : export MP3 de l'appli `accord`, chargé depuis jsDelivr.
 
 ## Skills que j'utilise aussi, à installer depuis leur source
 Ils ne sont pas recopiés ici. Vérifie la licence chez l'auteur : elle a pu changer.

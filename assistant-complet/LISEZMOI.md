@@ -27,11 +27,13 @@ Le dossier doit s'appeler `~/Assistant` : des scripts en dépendent. L'installat
 | `.claude/skills/` | 24 méthodes de travail : chef de projet, conseil des sages, impression, présentation, 3D, relecture… |
 | `.claude/agents/` | 3 assistants spécialisés : contrôle des chiffres, lecture, rédaction |
 | `scripts/` | Garde-fous, contrôles avant remise, audit et veille de nuit |
-| [`applis/`](applis/) | 8 applis pour le téléphone, une notice dans chaque dossier |
+| [`applis/`](applis/) | 9 applis, une notice dans chaque dossier |
 | [`outils/`](outils/LISEZMOI.md) | Réveil du PC, accès à distance, sauvegardes, serveurs de jeu… |
 | [`methodes/`](methodes/LISEZMOI.md) | Ce qu'on a appris, une fiche par sujet |
 
-Les applis : centre de contrôle, assistant vocal, carnet du jour, veille du matin, courses et menus, recherche d'appartement, questionnaire anonyme, tournoi entre amis.
+Les applis : centre de contrôle, assistant vocal, carnet du jour, veille du matin, courses et menus, recherche d'appartement, questionnaire anonyme, tournoi entre amis, studio de musique.
+
+La liste de tous les outils, rangés par usage : [page du dépôt](https://github.com/lucguignard/claude-memory-kit/blob/main/README.fr.md#outils).
 
 ## Par où commencer
 
@@ -47,7 +49,7 @@ Tu peux aussi demander à l'assistant : « lis methodes/reveil-du-pc.md et aide-
 - **Garde-fous** : ils arrêtent des erreurs courantes, pas tout. Garde des sauvegardes.
 - **« Jarvis »** est le nom que je lui ai donné. Change-le si tu veux.
 - **Clés et mots de passe** : jamais dans ces dossiers. Les applis lisent un `config.json` que git ignore, à créer depuis `config.exemple.json`.
-- **Ce qui a été essayé** : l'installation dans un dossier vide et le démarrage des huit applis. Les scripts nettoyés n'ont pas tous été relancés un par un, notamment les installateurs de jeux, la copie de secours et le réveil du PC dans cette version. Rien n'a été essayé avec le serveur sous Windows ou Mac.
+- **Ce qui a été essayé** : l'installation dans un dossier vide et le démarrage des neuf applis. Les scripts nettoyés n'ont pas tous été relancés un par un, notamment les installateurs de jeux, la copie de secours et le réveil du PC dans cette version. Rien n'a été essayé avec le serveur sous Windows ou Mac.
 - **Relevé d'annonces et panier de courses** : vérifie les conditions d'utilisation des sites avant de t'en servir. Le panier est coupé par défaut.
 
 ## Licence
