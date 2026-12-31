@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2 — 2026-12-31
+- **Security fix, please update** if you use the control centre (`assistant-complet/applis/centre`): the one-time login code made by `outils/liens/centre-code.sh` had only 6 digits, and the centre does not limit attempts, so it could be guessed during its one-hour life if the centre is reachable from the internet. It is now 32 random characters. Nothing else to change; the link works as before.
+
 ## 0.3.1 — 2026-12-31
 - **Security fix, please update**: the unattended jobs (audit, self-tooling, radar, radar install, morning brief) also loaded your personal Claude Code settings, which could silently widen their `--allowedTools` list. They now ignore them (`--setting-sources project`) and refuse anything not listed (`--permission-mode dontAsk`). If your sign-in or environment variables come from `~/.claude/settings.json` (`apiKeyHelper`, `env`), set them in the cron environment instead.
 - The two install jobs no longer run what they prepare: the next interactive session tests it, then asks you. They work in a temporary folder that is always removed.
