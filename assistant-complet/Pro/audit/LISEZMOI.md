@@ -1,0 +1,12 @@
+# Audit de capitalisation (chaque nuit, 5 h)
+Contenu : rapports de l'audit nocturne qui relit les conversations de l’utilisateur avec Claude pour en tirer des règles, des faits et des besoins d'outils.
+
+- `scripts/audit.sh` (cron 5 h, modèle Sonnet) condense les conversations du dernier jour travaillé (messages de l’utilisateur, réponses de Claude, erreurs d'outils) et lance Claude avec `scripts/audit-prompt.md`.
+- Il **écrit directement** : règles dans `preferences.md` (marquées « (audit) », 5 au plus par nuit) et faits dans les fiches. Il ne touche ni CLAUDE.md, ni aux hooks, skills, réglages ou scripts.
+- Rapport `AAAA-MM-JJ.md` : règles écrites, faits ajoutés, **besoins d'outils**, points à arbitrer, ce qui a bien marché. Sa ligne « Résumé » s'affiche au démarrage des sessions.
+- Les besoins d'outils sont lus par la veille de 6 h, qui cherche et propose des solutions sur la page « Veille du matin » (bouton Installer). Le résumé de l'audit s'affiche en haut de cette page (carte « Audit de la nuit », détail repliable) et dans la notification de 7 h.
+- **Outillage autonome** (à n'activer que si tu donnes cet accord durable) : juste après l'audit, `scripts/outillage.sh` installe sans demander de quoi répondre aux besoins d'outils (3 au plus par nuit ; hooks, permissions, skills de sources fiables, réglages des scripts). Il vérifie ensuite réglages, scripts, hooks et qu'une session Claude démarre ; au moindre échec, tout est remis comme avant. Ce qui a été fait s'ajoute au rapport (« Outils installés cette nuit ») et donc à la page de veille. Interdits : sudo, comptes, paiements, CLAUDE.md, sauvegarde, filtre. Journal : `~/.cache/outillage.log`. Ce qui touche `.claude/` (hooks, réglages, skills) est interdit aux sessions automatiques par Claude Code : l'outillage le prépare dans `a-brancher/<date>/`, et la première session ouverte ensuite le branche d'elle-même, le teste et le signale en une ligne. Annuler : « annule l'outillage du JJ/MM » (git revert du commit « Outillage autonome »).
+- Perso : rapport dans `Perso/audit/`, jamais dans le rapport pro.
+- **Instincts** (repris d'ECC, affaan-m/ECC, MIT) : un signal vu une seule fois va dans `instincts.md` avec une confiance ; revu une 2ᵉ fois, il devient une règle ; oublié après 30 jours. Le dimanche, l'audit fait aussi l'inventaire des skills (doublons, inutilisés).
+- Annuler une règle de l'audit : le dire à Claude (« retire la règle de l'audit sur… ») ; l'historique git garde tout.
+- Test sans lancer Claude : `AUDIT_TEST=1 scripts/audit.sh AAAA-MM-JJ`.

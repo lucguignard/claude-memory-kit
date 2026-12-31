@@ -52,7 +52,18 @@ Si tu utilises Claude Code pour ton travail de tous les jours, et pas seulement 
 - **Des outils** — Un chef de projet qui prend en main toute création, des skills (interview, conseil des sages, panel de clients fictifs, PDF imprimables, présentations, visuels) et des agents d'appoint. Liste complète : [docs/tools.md](docs/tools.md).
 - **Des garde-fous** — Filtre à secrets, protection contre les consignes cachées dans les pages web, alerte de coût.
 
-## L'essayer
+## L'assistant complet
+
+Le kit ci-dessous est la version courte. Le dossier [`assistant-complet/`](assistant-complet/LISEZMOI.md) contient la copie nettoyée de tout le reste, en français : les règles, 24 skills, les garde-fous, 8 applis pour le téléphone (centre de contrôle, vocal, courses et menus, tournoi…), le réveil du PC à distance, les sauvegardes et les fiches qui expliquent comment on a fait.
+
+```bash
+git clone https://github.com/lucguignard/claude-memory-kit.git
+bash claude-memory-kit/assistant-complet/installe.sh
+```
+
+Il lui faut un ordinateur sous Linux qui reste allumé. Choisis l'un ou l'autre : ce sont deux installations séparées.
+
+## Essayer le kit de base
 
 ```bash
 git clone https://github.com/lucguignard/claude-memory-kit.git
@@ -68,7 +79,7 @@ Il te faut Claude Code, bash, git et jq.
 
 ## Les limites, honnêtement
 
-- Je ne l'ai utilisé que sous Linux. Les scripts sont écrits pour marcher aussi sur Mac, mais je n'ai pas pu tester. Si tu essaies, dis-le moi.
+- Je l'utilise tous les jours sous Linux. Le kit de base a été testé une fois sur un Mac (installation et hooks), pas les tâches de nuit. L'assistant complet n'a été essayé que sous Linux.
 - Les tâches de nuit demandent un ordinateur allumé (et éveillé) la nuit, et consomment ton abonnement Claude comme une session normale. Elles tournent en Sonnet par défaut pour rester raisonnables, et tu peux t'en passer.
 - Tes notes restent dans un dossier local. Seul sort ce que Claude Code envoie déjà, plus des alertes téléphone facultatives (via [ntfy](https://ntfy.sh)) au texte générique, jamais la conversation.
 - Le filtre à secrets est un filet de sécurité, pas une garantie. Garde tes vrais mots de passe dans un gestionnaire.

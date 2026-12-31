@@ -1,0 +1,7 @@
+{
+  "port": 8792,
+  "cle": "une-longue-cle-au-hasard (openssl rand -hex 24)",
+  "depot": "/home/moi/Assistant",
+  "adresse": "https://mon-serveur.mon-tailnet.ts.net:8446",
+  "agents_max": 3
+}

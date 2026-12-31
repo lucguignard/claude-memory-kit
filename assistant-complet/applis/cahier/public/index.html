@@ -1,0 +1,97 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le cahier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23FFC917'/%3E%3Crect x='7' y='9' width='18' height='12' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FFC917">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+/* Un cahier d'écolier : protège-cahier jaune, page à carreaux Seyès, tout le texte posé sur les lignes (une ligne = 32 px). */
+:root{--cover:#FFC917;--paper:#FFFFFB;--line:#AEB4E8;--grid:#E3E5F6;--margin:#E8505F;--ink:#1B2FA8;--red:#C8102E;--pencil:#6B6F80;--m:64px;--l:32px;color-scheme:light}
+@media (max-width:560px){:root{--m:28px}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--cover);color:var(--ink);font:500 24px/var(--l) Caveat,"Comic Sans MS",cursive}
+.cover{padding:40px 16px 36px}
+.label{max-width:520px;margin:0 auto;padding:18px 24px 20px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 0 0 5px #fff,0 3px 0 6px rgba(120,85,0,.35);transform:rotate(-1.2deg)}
+.label dl{margin:0}
+.label div{display:flex;align-items:baseline;gap:10px;border-bottom:1px dotted var(--pencil);padding:3px 0}
+.label dt{flex:none;font:italic 400 13px "Libre Baskerville",Georgia,serif;color:#333}
+.label dd{margin:0;line-height:1.15}
+h1{margin:0;font:700 clamp(35px,9.6vw,58px)/1.05 Caveat,cursive}
+.page{position:relative;max-width:760px;margin:0 auto;padding:32px 16px 64px calc(var(--m) + 14px);background-color:var(--paper);
+background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--l)),repeating-linear-gradient(to bottom,var(--grid) 0 1px,transparent 1px 8px),repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px var(--l));background-position:0 7px;box-shadow:0 0 0 1px rgba(120,85,0,.3)}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:var(--m);width:2px;background:var(--margin)}
+.t{margin:0}
+h2{margin:0;font:700 34px/32px Caveat,cursive;color:var(--red)}
+.prompt{margin:0 0 32px;font:700 38px/64px Caveat,cursive;color:var(--ink)}
+.prompt input{width:6.2em;max-width:100%;height:48px;padding:0 6px;border:0;border-bottom:3px dotted var(--red);border-radius:0;background:none;color:var(--red);font:inherit;line-height:48px}
+.prompt input::placeholder{color:#B0586A;opacity:1}
+.prompt input:focus{outline:0;border-bottom-style:solid}
+textarea{display:block;width:100%;height:160px;padding:0 10px;overflow:hidden;resize:none;border:0;border-radius:190px 14px 170px 14px/14px 170px 14px 190px;background:none;box-shadow:inset 0 0 0 1.5px var(--pencil);color:var(--ink);font:500 28px/32px Caveat,cursive}
+textarea:focus{outline:0;box-shadow:inset 0 0 0 2.5px var(--ink)}
+button:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px;border-radius:8px}
+.actions{display:flex;gap:12px;margin-top:32px}
+.send,.ghost{height:64px;border:0;border-radius:230px 18px 200px 18px/18px 200px 18px 230px;font:700 32px/1 Caveat,cursive;cursor:pointer}
+.send{flex:2;background:var(--ink);color:#fff}
+.send:hover{background:#13227C}.send:disabled{opacity:.6;cursor:wait}
+.ghost{flex:1;padding:0 18px;background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.err{margin-top:32px;color:var(--red);font-weight:700}
+.tally{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;margin-top:32px;color:var(--red);font:700 30px/32px Caveat,cursive}
+.tally .ghost{flex:none;font-size:27px;height:48px}
+.note{margin-top:32px;color:#4C4F5E}
+.done h2{font-size:58px;line-height:64px;transform:rotate(-2deg);transform-origin:left}
+.done p{margin:32px 0}
+.done .ghost{padding:0 26px}
+@media (max-width:560px){.cover{padding:18px 16px 20px}.label{padding:10px 18px 12px}.label div+div{display:none}.label div{border-bottom:0}.prompt input{width:4.6em}}
+.prompt input::-webkit-calendar-picker-indicator{display:none!important}
+</style></head><body>
+<header class="cover"><div class="label"><dl>
+<div><dt>Nom</dt><dd><h1>Le cahier</h1></dd></div>
+<div><dt>Matière</dt><dd>Nos meilleurs souvenirs et nos pires bêtises</dd></div>
+<div><dt>Classe</dt><dd>Top secret</dd></div>
+</dl></div></header>
+<main class="page">
+<form id="f" novalidate>
+<p class="prompt" id="prompt"></p>
+<textarea id="texte" maxlength="4000" aria-label="Ta réponse"></textarea>
+<div class="actions"><button class="send" id="send" type="submit">Envoyer</button><button class="ghost" id="skip" type="button">Passer</button></div>
+<p class="t err" id="err" role="alert" hidden></p>
+<div class="tally" id="tally" hidden><span id="count" role="status"></span><button class="ghost" id="fini" type="button">J'ai fini</button></div>
+<p class="t note">On prépare un truc pour le groupe. Réponds à ce qui t'inspire, passe le reste. Ton nom et ton adresse ne sont pas enregistrés. Tes réponses seront lues par la personne qui t'a envoyé ce lien, et par son assistant IA.</p>
+</form>
+<div class="done" id="done" hidden><h2>Copie rendue</h2><p class="t">Si un autre souvenir te revient, reviens quand tu veux. Et pas un mot aux autres.</p><button class="ghost" id="again" type="button">Encore une question</button></div>
+</main>
+<datalist id="prenoms"></datalist>
+<script>
+const NAMES=["Camille","Sacha","Alix"]; // les prénoms proposés : mets ceux de ton groupe;
+// {p} : le blanc à remplir avec un prénom. Les deux premières restent en tête, le reste est tiré au hasard.
+const FIRST=[["vanne","Si tu devais vanner {p}, tu dirais :"],["anecdote","La meilleure anecdote que t'as eue avec {p}, c'est :"]];
+const REST=[["phrase","La phrase que {p} sort tout le temps, c'est :"],["surnom","Le vrai surnom de {p}, ça devrait être :"],["vendu","Pour 10 balles, {p} te vendrait sans hésiter, parce que :"],["lieu","L'endroit qu'on n'oubliera jamais, c'est :"],["derape","La fois où ça a le plus dérapé, c'est quand :"],["gag","La blague qui revient à chaque fois, c'est :"],["honte","Le truc que {p} espère qu'on a oublié, c'est :"],["ligne","Un truc à ne surtout pas ressortir, même pour rire :"]];
+for(let i=REST.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[REST[i],REST[j]]=[REST[j],REST[i]]}
+const DECK=[...FIRST,...REST];
+const $=id=>document.getElementById(id);
+for(const n of NAMES){const o=document.createElement("option");o.value=n;$("prenoms").append(o)}
+let cur=0,sent=0,who=null;
+function fit(t){t.style.height="auto";t.style.height=Math.max(160,Math.ceil(t.scrollHeight/32)*32)+"px"}
+function show(){const [,tpl]=DECK[cur];$("err").hidden=true;$("prompt").textContent="";who=null;
+  const parts=tpl.split("{p}");$("prompt").append(parts[0]);
+  if(parts.length>1){who=document.createElement("input");who.setAttribute("list","prenoms");who.placeholder="prénom";who.setAttribute("aria-label","Prénom");who.autocomplete="off";$("prompt").append(who,parts[1])}
+  $("texte").value="";fit($("texte"))}
+function next(){cur=(cur+1)%DECK.length;show()}
+function fail(t){$("err").textContent=t;$("err").hidden=false}
+$("texte").oninput=()=>fit($("texte"));
+$("skip").onclick=next;
+$("f").onsubmit=async e=>{e.preventDefault();$("err").hidden=true;
+  if(who&&!who.value.trim())return fail("Mets un prénom dans le blanc.");
+  if(!$("texte").value.trim())return fail("Écris ta réponse, ou passe à la suivante.");
+  $("send").disabled=true;
+  try{const r=await fetch("/api/refs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:DECK[cur][0],prenom:who?who.value:"",texte:$("texte").value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)return fail(j.error||"Envoi impossible, réessaie.");
+    sent++;$("count").textContent=sent===1?"1 réponse envoyée":sent+" réponses envoyées";$("tally").hidden=false;next();
+  }catch(x){fail("Envoi impossible : ta réponse est gardée, réessaie dans un moment.")}
+  finally{$("send").disabled=false}};
+$("fini").onclick=()=>{$("f").hidden=true;$("done").hidden=false;scrollTo(0,0)};
+$("again").onclick=()=>{$("done").hidden=true;$("f").hidden=false;show();scrollTo(0,0)};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit($("texte")));
+show();
+</script></body></html>

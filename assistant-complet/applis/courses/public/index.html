@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes dîners</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f08a1d">
+<meta name="apple-mobile-web-app-title" content="Mes dîners">
+<link rel="manifest" id="manif" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="preload" href="/titre.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Titre;src:url(/titre.woff2) format("woff2");font-weight:900;font-display:block}
+@font-face{font-family:Texte;src:url(/texte.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--encre:#1a0d05;--fond:#f08a1d;--b:calc(20px + env(safe-area-inset-bottom));--h:calc(18px + env(safe-area-inset-top));--sort:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--fond);color:var(--encre);font:500 17px/1.35 Texte,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+h1,h2{font-family:Titre,"Arial Narrow",sans-serif;font-weight:900;letter-spacing:-.01em;line-height:.88;text-wrap:balance}
+:focus-visible{outline:3px solid var(--encre);outline-offset:3px}
+#app{position:fixed;inset:0;height:100dvh;max-width:560px;margin:auto;overflow:hidden}
+.ecran{position:absolute;inset:0;background:var(--c,#fff);display:flex;flex-direction:column;padding:var(--h) 24px var(--b);overflow:hidden}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:3;min-height:44px}
+.etq{background:#fff;border-radius:10px;font-weight:800;font-size:16px;padding:0 14px;height:44px;display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.rond{width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+.rond svg{width:22px;height:22px}
+.btn{height:58px;border-radius:14px;background:var(--encre);color:#fff;font-weight:700;font-size:18px;padding:0 16px;flex:1;transition:transform .16s var(--sort);width:100%;white-space:nowrap}
+.btn:active,.etq:active,.rond:active,.bande:active{transform:scale(.97)}
+.btn.clair{background:#fff;color:var(--encre)}
+.btn.nu{background:none;color:var(--encre);height:48px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.btn:disabled{opacity:.45}
+.act{display:flex;gap:10px;position:relative;z-index:2}
+.act.col{flex-direction:column}.act.col .btn{flex:none}
+/* La scène prend la place qui reste ; le dessin en déborde par le haut et la droite, jamais sur le texte. */
+.scene{flex:1;min-height:0;position:relative;container-type:size;z-index:0;pointer-events:none}
+.scene img{position:absolute;bottom:14px;left:9cqw;width:min(150cqw,124cqh);height:auto;max-width:none}
+.scene.gauche img{left:auto;right:9cqw}
+.accroche{font-size:19px;font-weight:600;line-height:1.3;margin-top:12px}
+.inf{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 18px;font-weight:800;align-items:center}
+/* Choisir */
+.pile{position:absolute;inset:0}
+.pile .ecran{will-change:transform;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pile .dessous{pointer-events:none}
+.compte{position:absolute;z-index:6;top:var(--h);left:24px}
+.boum{animation:boum .38s var(--sort)}
+@keyframes boum{40%{transform:scale(1.14)}}
+.vol{position:fixed;z-index:5;pointer-events:none}
+/* Volet des ingrédients */
+.volet{position:absolute;inset:0;z-index:20;background:var(--c);padding:var(--h) 24px var(--b);display:flex;flex-direction:column;animation:monte .32s var(--sort)}
+@keyframes monte{from{transform:translateY(100%)}}
+.defile{position:relative;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -24px;padding:0 24px}
+.ings{list-style:none;padding:0}
+.ings li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:2px solid #1a0d0526;font-weight:700}
+.ings li span:last-child{font-weight:500;text-align:right}
+/* Bandes */
+.bandes{flex:1;min-height:0;display:flex;flex-direction:column;margin:14px -24px 0}
+.bande{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--c);display:flex;align-items:center;text-align:left;padding:0 24px;width:100%;container-type:size;color:var(--encre);transition:transform .16s var(--sort)}
+.bande div{position:relative;z-index:1;width:56%}
+.bande h2{font-size:clamp(23px,min(28cqh,8cqw),36px)}
+.bande small{display:block;font-size:15px;font-weight:700;margin-top:5px}
+.bande img{position:absolute;right:-9cqw;top:50%;width:max(44cqw,120cqh);max-width:56cqw;transform:translateY(-50%)}
+.bande.fait{background:#e9e4dd}.bande.fait img{filter:grayscale(1);opacity:.35}
+.bande .rond{position:absolute;right:16px;top:50%;margin-top:-22px;z-index:2}
+@keyframes entre{from{transform:translateX(100%)}}
+.arrive .bande{animation:entre .5s var(--sort) backwards}
+.arrive .bande:nth-child(2){animation-delay:.06s}.arrive .bande:nth-child(3){animation-delay:.12s}.arrive .bande:nth-child(4){animation-delay:.18s}.arrive .bande:nth-child(5){animation-delay:.24s}.arrive .bande:nth-child(6){animation-delay:.3s}
+.gros{font-size:clamp(46px,16vw,66px)}
+.nouv{margin-top:12px;flex:none}
+/* Liste */
+.frise{display:flex;position:absolute;top:0;left:0;right:0;height:calc(86px + env(safe-area-inset-top))}
+.frise div{flex:1;overflow:hidden;position:relative;background:var(--c)}
+.frise img{position:absolute;width:128px;left:50%;margin-left:-50px;bottom:-34px}
+.apres{margin-top:86px}
+.onglets{display:flex;background:#f0ece6;border-radius:12px;padding:4px;margin:14px 0 6px}
+.onglets button{flex:1;height:44px;border-radius:9px;font-weight:700}
+.onglets [aria-pressed=true]{background:var(--encre);color:#fff}
+.liste h3{font-size:16px;font-weight:800;padding:18px 0 2px}
+.liste h3 small{font-weight:500;font-size:15px}
+.art{display:grid;grid-template-columns:28px 1fr auto;gap:13px;align-items:center;width:100%;min-height:54px;padding:7px 0;text-align:left;border-bottom:1px solid #1a0d051f}
+.case{width:28px;height:28px;border:2.5px solid var(--encre);border-radius:8px;display:grid;place-items:center}
+.case svg{width:18px;height:18px;stroke:#fff;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .22s ease-out}
+[aria-checked=true] .case{background:var(--encre)}[aria-checked=true] .case svg{stroke-dashoffset:0}
+.art b{display:block;font-weight:700;line-height:1.2}.art small{font-size:15px;color:#5d5148;line-height:1.25;display:block}
+[aria-checked=true] b{text-decoration:line-through;text-decoration-thickness:2px}[aria-checked=true] b,[aria-checked=true] small,[aria-checked=true] .traits{opacity:.5}
+.promo{font-weight:800;color:#a3300b}
+.traits{display:flex;gap:4px}.traits i{width:9px;height:30px;border-radius:3px;background:var(--c)}
+.sac{background:var(--c);margin:14px 0 0;border-radius:14px;padding:16px 16px 8px;position:relative;overflow:hidden}
+.sac h2{font-size:32px;margin-bottom:4px}
+.sac .ings li:last-child{border:0}
+.pied{padding-top:12px;background:#fff;position:relative;z-index:2}
+/* Cuisine */
+.et{font-weight:700;line-height:1.24;font-size:26px}
+.reg{background:#fff;border-radius:12px;padding:11px 14px;font-weight:700;margin-top:14px;align-self:flex-start}
+.chrono{font:900 min(34vw,132px)/.86 Titre,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:16px 0 4px;text-align:left}
+.sonne{animation:sonne .7s ease-in-out infinite alternate}@keyframes sonne{to{opacity:.35}}
+.autres{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;position:relative;z-index:3}
+.jauge{display:flex;gap:4px;margin:16px 0 14px}.jauge i{height:6px;flex:1;border-radius:3px;background:#1a0d0533}.jauge i.ok{background:var(--encre)}
+/* Attente, réglages */
+.tourne{animation:tourne 16s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
+.regl h2{font-size:34px;margin:30px 0 10px}
+.regl label,.regl .lab{display:block;font-weight:700;margin:18px 0 7px}
+.champ{width:100%;min-height:50px;border:2px solid var(--encre);border-radius:12px;background:#fff;padding:11px 13px;font-size:17px;-webkit-appearance:none;appearance:none}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces button{min-height:44px;padding:0 14px;border-radius:10px;background:#f0ece6;font-weight:700}
+.puces [aria-pressed=true]{background:var(--encre);color:#fff}
+.note{font-size:16px;color:#5d5148;margin-top:8px}
+.pas{display:flex;align-items:center;gap:8px}.pas b{font:900 40px/1 Titre;min-width:44px;text-align:center}
+.pas button{width:50px;height:50px;border-radius:12px;background:#f0ece6;font-size:26px;font-weight:700;line-height:1}
+.duo{display:flex;flex-wrap:wrap;gap:0 24px}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid #1a0d051f;font-weight:600}
+.ligne button{flex:none;min-width:60px;height:44px;font-weight:800}
+.regl .btn{margin-top:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.dire{position:fixed;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--encre);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;width:max-content;max-width:calc(100% - 40px);text-align:center;transition:opacity .2s}
+.dire:empty{opacity:0;pointer-events:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-height:640px){:root{--b:calc(14px + env(safe-area-inset-bottom));--h:calc(12px + env(safe-area-inset-top))}.btn{height:52px}.accroche{font-size:17px;margin-top:8px}.inf{margin:8px 0 12px}.chrono{font-size:min(29vw,100px);margin-top:10px}.frise{height:calc(62px + env(safe-area-inset-top))}.apres{margin-top:64px}.frise img{width:96px;margin-left:-38px;bottom:-26px}.jauge{margin:12px 0 10px}}
+@media (max-width:350px){.btn{padding:0 8px;font-size:17px}.act{gap:8px}}
+/* Sur ordinateur, l'appli reste une page de téléphone posée sur un fond neutre. */
+@media (min-width:600px){body{background:#e6e0d8!important}#app{border-radius:28px;max-width:460px}}
+.autres:not(:empty)+.scene{margin-top:12px}.serre .chrono{font-size:72px;margin-top:8px}.serre .et{margin-top:14px}.serre .chrono,.serre .et:last-of-type:not(:has(~.chrono)){margin-top:auto}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Barre du bas : trois gestes, présente seulement sur les pages d'accueil */
+.barre{position:absolute;left:0;right:0;bottom:0;z-index:8;display:flex;height:calc(56px + env(safe-area-inset-bottom));padding:0 16px env(safe-area-inset-bottom);background:var(--fond);border-top:2px solid #1a0d0526}
+.barre button{flex:1;font-weight:600;position:relative}
+.barre [aria-current]{font-weight:800}
+.barre [aria-current]:before{content:"";position:absolute;top:-2px;left:14px;right:14px;height:5px;background:var(--encre)}
+#app.avec{--b:calc(70px + env(safe-area-inset-bottom))}#app.avec .volet{--b:calc(20px + env(safe-area-inset-bottom))}
+/* Bouger */
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.haltere{transform:rotate(-14deg) scale(1.06);transform-origin:50% 55%}
+.semn{display:flex;align-items:center;gap:12px;margin:14px 0 16px;font-weight:700}.semn .jauge{margin:0;flex:0 0 84px}
+.fois{font:900 min(34vw,132px)/.86 Titre,"Arial Narrow",sans-serif;letter-spacing:-.02em;margin:12px 0 2px}.fois small{font-size:.42em;letter-spacing:0;margin-left:.3em}
+.seance .chrono{margin-top:12px}.seance .accroche{margin-top:6px;min-height:2.6em}
+.coche{display:grid;grid-template-columns:28px 1fr;gap:13px;align-items:center;width:100%;min-height:54px;text-align:left;font-weight:700}
+.regl .coche[aria-checked=true] span{text-decoration:none}
+.heure{max-width:150px;font-weight:700}
+/* Progrès */
+.progres .onglets{margin:0 0 16px;background:#1a0d051a;flex:none}
+.progres h1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.progres h1 small{font:700 17px/1.2 Texte,system-ui,sans-serif;letter-spacing:0}
+.lu{font-weight:700;margin-top:18px;min-height:2.7em}
+.courbe{flex:1;min-height:110px;position:relative;touch-action:pan-y;outline-offset:6px}
+.courbe svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.courbe text{font:700 15px Texte,system-ui,sans-serif;fill:var(--encre)}
+.tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tab th,.tab td{text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid #1a0d0533}.tab th{font-size:15px}
+@media (max-height:640px){#app.avec{--b:calc(62px + env(safe-area-inset-bottom))}.barre{height:calc(52px + env(safe-area-inset-bottom))}.fois{font-size:min(25vw,80px);margin-top:18px}.seance .chrono{font-size:min(25vw,80px);margin-top:18px}.semn{margin:10px 0 12px}.lu{margin-top:10px}.progres .onglets{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="dire" role="status" aria-live="polite" id="dire"></div>
+<script src="/progres.js"></script>
+<script>
+"use strict";
+const EQUIP = [["cookeo","Cookeo"],["mcc","Monsieur Cuisine"],["thermomix","Thermomix"],["four","Four"],["airfryer","Air fryer"],["plaques","Plaques"],["microondes","Micro-ondes"],["mijoteuse","Mijoteuse"],["robot","Robot mixeur"],["plancha","Plancha, grill"]];
+const EVITER = ["Gluten","Lactose","Arachides","Fruits à coque","Œufs","Poisson","Fruits de mer","Porc","Viande rouge","Champignons","Végétarien","Sans alcool"];
+const ENSEIGNES = ["Intermarché","E.Leclerc","Carrefour","Carrefour Market","Super U","Hyper U","Auchan","Lidl","Aldi","Casino","Monoprix","Netto","Grand Frais","Biocoop","Autre"];
+const LIEUX = ["Placard","Frigo","Congélateur"], RAYONS = ["Légumes","Boucherie","Crémerie","Épicerie","Surgelés"];
+const appNom = a => (EQUIP.find(x => x[0] === a) || [0, "Cuisine"])[1];
+
+/* ---------- Aides ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $("#app");
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const qte = q => esc(q).replace(/(\d) (?=\S{1,3}(\s|$))/g, "$1&nbsp;");
+const eur = n => Math.round(n) + " €";
+const img = p => `<img src="/d/${p.dessin}.webp" alt="" draggable="false">`;
+const ic = { croix: '<path d="M5 5l14 14M19 5L5 19"/>', regl: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>', retour: '<path d="M14 5l-7 7 7 7"/>', ok: '<path d="M4 12.5l5.5 5.5L20 7"/>', cloche: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10.5 21.5h3"/>' };
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+const rond = (k, nom, cl = "") => `<button class="rond ${cl}" aria-label="${nom}">${svg(k)}</button>`;
+const calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let tDire;
+function dire(t, ms = 3200) { $("#dire").textContent = t; clearTimeout(tDire); tDire = setTimeout(() => $("#dire").textContent = "", ms); }
+function teinte(c) { document.body.style.setProperty("--fond", c); $("meta[name=theme-color]").content = c; }
+// Le plus gros titre qui tient en 3 lignes sans couper un mot.
+function ajuste(h, max = 82, lignes = 3, min = 34) {
+  if (!h) return;
+  const petit = innerHeight < 640, haut = Math.min(max, petit ? 58 : max);
+  for (let s = haut; s >= min; s -= 2) { h.style.fontSize = s + "px"; if (h.scrollWidth <= h.clientWidth + 1 && h.offsetHeight <= s * .88 * lignes + 4) break; }
+}
+
+/* ---------- Serveur ---------- */
+let code = "", M = null, build0 = null;
+async function api(ch, methode = "GET", corps) {
+  const r = await fetch("/api/" + ch, { method: methode, credentials: "same-origin", cache: "no-store",
+    headers: { "x-app": "1", ...(code ? { "x-code": code } : {}), ...(corps ? { "Content-Type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.erreur || "Réessaie dans un instant."), { statut: r.status });
+  return j;
+}
+function garderCode(c) {
+  if (!c) return;
+  code = c; lsSet("courses-code", c);
+  // Le lien complet reste dans l'adresse, et l'icône posée sur l'écran d'accueil le reprend : plus jamais de code à taper.
+  if (location.hash !== "#c=" + c) history.replaceState(history.state, "", "#c=" + c);
+  const m = $("#manif"), h = "/manifest.webmanifest?c=" + encodeURIComponent(c);
+  if (m.getAttribute("href") !== h) m.href = h;
+}
+const suiviVide = () => ({ semaine: M.semaine ? M.semaine.id : "", faits: [], notes: {}, coches: [] });
+const suivi = () => { if (!M.suivi || !M.semaine || M.suivi.semaine !== M.semaine.id) M.suivi = suiviVide(); return M.suivi; };
+const garderM = () => lsSet("courses-moi", M);
+let tEnvoi;
+function sauverSuivi() { garderM(); lsSet("courses-retard", M.suivi); clearTimeout(tEnvoi); tEnvoi = setTimeout(envoyerSuivi, 350); }
+async function envoyerSuivi() {
+  const s = lsGet("courses-retard"); if (!s) return true;
+  try { await api("doc/suivi", "PUT", s); if (JSON.stringify(lsGet("courses-retard")) === JSON.stringify(s)) localStorage.removeItem("courses-retard"); return true; } catch (e) { return false; }
+}
+async function charger() {
+  await Promise.all([envoyerSuivi(), envoyerSport()]);
+  const j = await api("moi");
+  garderCode(j.code); delete j.code;
+  if (build0 && j.b !== build0 && !OCCUPE.includes(vue.v)) { location.reload(); return new Promise(() => {}); }
+  build0 = build0 || j.b;
+  const retard = lsGet("courses-retard");
+  if (retard && j.semaine && retard.semaine === j.semaine.id) j.suivi = retard; else localStorage.removeItem("courses-retard");
+  const retardS = lsGet("courses-retard-sport"); if (retardS) j.sport = retardS;
+  M = j; garderM();
+  for (const p of [...(j.menu ? j.menu.plats : []), ...(j.semaine ? j.semaine.plats : [])]) new Image().src = `/d/${p.dessin}.webp`;
+}
+
+/* ---------- Navigation (le retour du téléphone marche partout) ---------- */
+let vue = { v: "" };
+// Pages à ne jamais recharger sous les doigts de la personne.
+const OCCUPE = ["cuisine", "reglages", "seance", "bravo", "jours"];
+const VUES = {};
+function aller(v, o = {}, remplace = false) {
+  const n = { v, ...o };
+  history[remplace ? "replaceState" : "pushState"](n, "");
+  montrer(n);
+}
+function montrer(n) {
+  quitter(); vue = n; $("#dire").textContent = "";
+  app.innerHTML = ""; app.classList.toggle("avec", avecBarre(n.v)); VUES[n.v](n);
+  if (vue === n && avecBarre(n.v)) barre(n.v);
+}
+let quitter = () => {};
+const retour = () => history.state && history.length > 1 && !["semaine", "bouger", "progres"].includes(vue.v) ? history.back() : aller(accueil(), {}, true);
+onpopstate = e => { const n = e.state && VUES[e.state.v] ? e.state : { v: accueil() }; if (M || n.v === "entree") montrer(valide(n) ? n : { v: accueil() }); };
+const plats = () => (M.semaine ? M.semaine.plats : []);
+const cle = p => slug(p.titre);
+const fait = p => suivi().faits.includes(cle(p));
+const nouveau = () => M.menu && (!M.semaine || M.semaine.menu !== M.menu.id);
+function valide(n) {
+  if (["plat", "cuisine", "fin"].includes(n.v)) return !!plats()[n.i];
+  if (["liste", "semaine"].includes(n.v)) return !!M.semaine;
+  if (n.v === "panier") return !!(M.semaine && M.panier);
+  if (["choix", "recap"].includes(n.v)) return !!M.menu;
+  if (n.v === "seance") return !!M.sport && !!enCours();
+  if (n.v === "bravo") return !!M.sport && M.sport.seances.length > 0;
+  return true;
+}
+function accueil() {
+  const p = M && M.profil;
+  if (!M) return "entree";
+  if (!p || !p.equip.length || !p.enseigne) return "reglages";
+  if (M.semaine && !(nouveau() && plats().every(fait))) return "semaine";
+  return M.menu ? "choix" : "attente";
+}
+function ecran(html, c = "#fff", cl = "") {
+  const e = document.createElement("section");
+  e.className = "ecran " + cl; e.style.setProperty("--c", c); e.innerHTML = html;
+  return e;
+}
+
+/* ---------- Entrée sans code ---------- */
+VUES.entree = () => {
+  teinte("#f08a1d");
+  const e = ecran(`<div class="scene"><img src="/d/orange.webp" alt=""></div><h1>Mes dîners</h1><p class="accroche">Colle ici le lien que tu as reçu, une seule fois.</p>
+    <form><label class="vh" for="lien">Ton lien</label><input class="champ" id="lien" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" style="margin:16px 0 10px"><div class="act"><button class="btn">Entrer</button></div></form>`, "#f08a1d");
+  app.append(e); ajuste($("h1", e));
+  $("form", e).onsubmit = async ev => {
+    ev.preventDefault();
+    const t = $("#lien").value.trim(), m = t.match(/#c=([^&\s]+)/), c = m ? decodeURIComponent(m[1]) : t;
+    if (!c) return $("#lien").focus();
+    code = c;
+    try { await charger(); aller(accueil(), {}, true); }
+    catch (x) { code = ""; dire(x.statut === 401 ? "Ce lien n'est pas reconnu. Copie-le en entier." : x.statut === 429 ? x.message : "Pas de réseau. Réessaie."); }
+  };
+};
+
+/* ---------- Attente ---------- */
+VUES.attente = () => {
+  teinte("#f08a1d");
+  const n = nbPlats() + 4, enc = M.compose.etat === "en-cours", err = M.compose.etat === "erreur";
+  const e = ecran(`<div class="haut"><span></span>${rond("regl", "Réglages", "r")}</div><div class="scene"><img class="${enc ? "tourne" : ""}" src="/d/orange.webp" alt=""></div>
+    <h1>${enc ? `Je cherche ${n} plats` : err ? "Ça n'a pas marché" : `On choisit tes dîners ?`}</h1>
+    <p class="accroche">${enc ? "Deux minutes environ. Tu peux fermer, ils t'attendront ici." : err ? "Rien n'est perdu. Relance, ça passe en général au deuxième essai." : `Je t'en propose ${n}, tu en gardes ${nbPlats()}, la liste de courses se fait toute seule.`}</p>
+    <div class="act" style="margin-top:20px">${enc ? "" : `<button class="btn go">${err ? "Réessayer" : "C'est parti"}</button>`}</div>`, "#f08a1d");
+  app.append(e); ajuste($("h1", e), 74);
+  $(".r", e).onclick = () => aller("reglages");
+  if (!enc) $(".go", e).onclick = composer;
+  else {
+    const t = setInterval(async () => { try { await charger(); if (M.compose.etat !== "en-cours") aller(M.menu && M.compose.etat === "libre" ? "choix" : "attente", {}, true); } catch (x) {} }, 5000);
+    quitter = () => { clearInterval(t); quitter = () => {}; };
+  }
+};
+async function composer() {
+  try { await api("composer", "POST", {}); M.compose = { ...M.compose, etat: "en-cours" }; lsSet("courses-choix", null); aller("attente", {}, true); }
+  catch (x) { dire(x.statut ? x.message : "Pas de réseau. Réessaie."); }
+}
+const nbPlats = () => Math.min(6, Math.max(2, +(M.profil && M.profil.plats) || 4));
+
+/* ---------- Choisir : un plat par écran ---------- */
+// ch = { menu, file: numéros encore à voir, gardes: numéros gardés }
+function choix() {
+  let ch = lsGet("courses-choix");
+  if (!ch || ch.menu !== M.menu.id) {
+    const deja = M.semaine && M.semaine.menu === M.menu.id ? M.menu.plats.map((p, i) => plats().some(x => cle(x) === cle(p)) ? i : -1).filter(i => i >= 0) : [];
+    ch = { menu: M.menu.id, gardes: deja, file: M.menu.plats.map((_, i) => i).filter(i => !deja.includes(i)) };
+  }
+  return ch;
+}
+const quota = () => Math.min(M.menu.garde || nbPlats(), M.menu.plats.length);
+const prixPlat = p => p.ing.filter(x => x.rayon !== "Placard").reduce((a, x) => a + x.prix, 0);
+const duree = p => `${p.min} min`;
+VUES.choix = () => {
+  const ch = choix(), P = M.menu.plats, garder = c => lsSet("courses-choix", c);
+  if (ch.gardes.length >= quota()) return aller("recap", {}, true);
+  const pile = document.createElement("div"); pile.className = "pile"; app.append(pile);
+  const compte = document.createElement("button"); compte.className = "etq compte"; app.append(compte);
+  const texteCompte = () => { const n = ch.gardes.length, q = quota(); compte.textContent = n ? `${n} gardé${n > 1 ? "s" : ""} sur ${q}` : `Garde ${q} plats`; compte.disabled = !n; compte.setAttribute("aria-label", n ? `${compte.textContent}, voir mes plats` : compte.textContent); };
+  compte.onclick = () => aller("recap");
+  if (!ch.file.length) ch.file = P.map((_, i) => i).filter(i => !ch.gardes.includes(i));
+  const carte = i => {
+    const p = P[i];
+    const e = ecran(`<div class="haut"><span></span><button class="etq d">Dedans ?</button></div><div class="scene">${img(p)}</div><h1>${esc(p.court)}</h1><p class="accroche">${esc(p.accroche)}</p>
+      <div class="inf"><span>${duree(p)}</span><span>${esc(appNom(p.app))}</span><span>${eur(prixPlat(p))}</span></div>
+      <div class="act"><button class="btn clair non">Pas cette fois</button><button class="btn oui">Je le garde</button></div>`, p.couleur);
+    e.dataset.i = i; return e;
+  };
+  let haut, bas, occupe = false;
+  const poser = () => {
+    pile.innerHTML = "";
+    if (!ch.file.length) { ch.file = P.map((_, i) => i).filter(i => !ch.gardes.includes(i)); dire(`Encore ${quota() - ch.gardes.length} à trouver : revoilà ceux que tu as passés.`, 4200); }
+    const suite = ch.file[1] ?? P.map((_, i) => i).find(i => !ch.gardes.includes(i) && i !== ch.file[0]);
+    bas = suite != null ? carte(suite) : null; haut = carte(ch.file[0]);
+    if (bas) { bas.classList.add("dessous"); bas.inert = true; pile.append(bas); ajuste($("h1", bas)); }
+    pile.append(haut); ajuste($("h1", haut)); teinte(P[ch.file[0]].couleur); brancher(haut); texteCompte();
+  };
+  const partir = async (oui, x0 = 0) => {
+    if (occupe) return; occupe = true;
+    const i = ch.file.shift(), fin = oui && ch.gardes.length + 1 >= quota();
+    if (oui) { ch.gardes.push(i); voler(haut); }
+    garder(ch);
+    const L = app.clientWidth * 1.15, sens = oui ? 1 : -1;
+    if (!calme) await haut.animate([{ transform: `translateX(${x0}px) rotate(${x0 / 40}deg)` }, { transform: `translateX(${sens * L}px) rotate(${sens * 9}deg)` }], { duration: 330, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" }).finished;
+    occupe = false;
+    if (vue.v !== "choix") return;
+    if (fin) return setTimeout(() => vue.v === "choix" && aller("recap", { neuf: 1 }, true), calme ? 0 : 160);
+    poser(); if (oui) { compte.classList.remove("boum"); void compte.offsetWidth; compte.classList.add("boum"); }
+    $(oui ? ".oui" : ".non", haut).focus({ preventScroll: true });
+  };
+  // Le dessin du plat gardé file dans l'étiquette du compte.
+  const voler = c => {
+    if (calme) return;
+    const a = $(".scene img", c), r = a.getBoundingClientRect(), t = compte.getBoundingClientRect(), v = a.cloneNode();
+    v.className = "vol"; v.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`; document.body.append(v); a.style.visibility = "hidden";
+    v.animate([{ transform: "none" }, { transform: `translate(${t.left + t.width / 2 - r.left - r.width / 2}px,${t.top + t.height / 2 - r.top - r.height / 2}px) scale(.06) rotate(-120deg)` }], { duration: 430, easing: "cubic-bezier(.5,0,.3,1)" }).finished.finally(() => v.remove());
+  };
+  const brancher = c => {
+    $(".oui", c).onclick = () => partir(true); $(".non", c).onclick = () => partir(false); $(".d", c).onclick = () => dedans(P[+c.dataset.i]);
+    let x0, y0, dx = 0, pris = false, id = null, t0;
+    c.onpointerdown = e => { if (occupe || e.target.closest("button") || !e.isPrimary) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; dx = 0; pris = false; };
+    c.onpointermove = e => {
+      if (e.pointerId !== id) return; dx = e.clientX - x0;
+      if (!pris) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; pris = true; c.setPointerCapture(id); }
+      c.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
+    };
+    const lacher = e => {
+      if (e.pointerId !== id) return; id = null; if (!pris) return;
+      const vite = Math.abs(dx) / (e.timeStamp - t0) > .5 && Math.abs(dx) > 40;
+      if (e.type === "pointerup" && (Math.abs(dx) > app.clientWidth * .28 || vite)) return partir(dx > 0, dx);
+      const d = dx; c.style.transform = ""; if (!calme) c.animate([{ transform: `translateX(${d}px) rotate(${d / 40}deg)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+    };
+    c.onpointerup = c.onpointercancel = lacher;
+  };
+  poser();
+};
+const ingHtml = p => `<ul class="ings">${p.ing.map(x => `<li><span>${esc(x.nom)}</span><span>${qte(x.qte)}</span></li>`).join("")}</ul>`;
+function dedans(p) {
+  const v = document.createElement("div"), avant = document.activeElement;
+  v.className = "volet"; v.style.setProperty("--c", p.couleur); v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Ingrédients");
+  v.innerHTML = `<div class="haut"><h2 style="font-size:34px">Dedans</h2>${rond("croix", "Fermer")}</div><div class="defile" tabindex="0"><p style="font-weight:600;margin:10px 0 8px">${esc(p.titre)}, pour ${M.menu.portions} portion${M.menu.portions > 1 ? "s" : ""}</p>${ingHtml(p)}</div>`;
+  app.append(v);
+  const fermer = () => { v.remove(); removeEventListener("keydown", ech); if (avant && avant.isConnected) avant.focus({ preventScroll: true }); }, ech = e => e.key === "Escape" && fermer();
+  addEventListener("keydown", ech); $(".rond", v).onclick = fermer; $(".rond", v).focus({ preventScroll: true });
+}
+
+/* ---------- Mes plats, avant de valider ---------- */
+const bande = (p, plus = "", tag = "button", cl = "") => `<${tag} class="bande ${cl}" style="--c:${p.couleur}"><div><h2>${esc(p.court)}</h2><small>${cl === "fait" ? "Mangé" : duree(p)}</small></div>${img(p)}${plus}</${tag}>`;
+VUES.recap = o => {
+  const ch = choix(), P = M.menu.plats, n = ch.gardes.length;
+  if (!n) return aller("choix", {}, true);
+  teinte("#ffffff");
+  const e = ecran(`<h1 class="gros">${n > 1 ? `Tes ${n} dîners` : "Ton dîner"}</h1><div class="bandes ${o.neuf ? "arrive" : ""}">${ch.gardes.map(i => bande(P[i], rond("croix", "Retirer " + esc(P[i].court)), "div")).join("")}</div>
+    <div class="act" style="padding-top:14px">${n < quota() ? `<button class="btn clair suite" style="background:#f0ece6">Continuer</button>` : ""}<button class="btn go">Faire ma liste</button></div>`);
+  app.append(e); ajuste($("h1", e), 66, 1, 40);
+  $$(".bande .rond", e).forEach((b, k) => b.onclick = () => { ch.file.push(ch.gardes.splice(k, 1)[0]); lsSet("courses-choix", ch); dire("Retiré. Trouve-lui un remplaçant."); aller("choix", {}, true); });
+  if ($(".suite", e)) $(".suite", e).onclick = () => aller("choix", {}, true);
+  $(".go", e).onclick = async ev => {
+    ev.target.disabled = true;
+    try { const r = await api("semaine", "POST", { menu: M.menu.id, gardes: ch.gardes }); M.semaine = r.semaine; M.suivi = r.suivi; localStorage.removeItem("courses-retard"); lsSet("courses-choix", null); garderM(); history.replaceState({ v: "semaine" }, ""); aller("liste"); }
+    catch (x) { ev.target.disabled = false; if (x.statut === 409) { await charger().catch(() => {}); aller(accueil(), {}, true); } dire(x.statut ? x.message : "Pas de réseau : tes choix sont gardés, réessaie."); }
+  };
+};
+
+/* ---------- Accueil : la semaine ---------- */
+VUES.semaine = () => {
+  teinte("#ffffff");
+  const A = articles(), reste = A.filter(a => a.rayon !== "Placard" && !suivi().coches.includes(a.k)).length, faits = plats().filter(fait).length, tous = faits === plats().length;
+  const neuf = nouveau() ? `<button class="btn nouv neuf">${M.menu.plats.length} nouveaux plats à choisir</button>` : "";
+  const e = ecran(`<div class="haut"><h1 class="gros" style="flex:1">${tous ? "Tout est mangé" : "On mange quoi ?"}</h1>${rond("regl", "Réglages", "r")}</div>${neuf}
+    <div class="bandes">${plats().map(p => bande(p, "", "button", fait(p) ? "fait" : "")).join("")}</div>
+    <div class="act" style="padding-top:14px"><button class="btn ${neuf ? "clair" : ""} l" ${neuf ? 'style="background:#f0ece6"' : ""}>${reste ? `Ma liste, ${reste} article${reste > 1 ? "s" : ""}` : "Courses faites"}</button></div>`);
+  $(".r", e).style.background = "#f0ece6";
+  app.append(e); ajuste($("h1", e), 60, 1, 30);
+  $$(".bande", e).forEach((b, i) => b.onclick = () => aller("plat", { i }));
+  $(".r", e).onclick = () => aller("reglages"); $(".l", e).onclick = () => aller("liste");
+  if (neuf) $(".neuf", e).onclick = () => aller("choix");
+};
+
+/* ---------- Liste ---------- */
+const cleIng = n => slug(n).split("-").map(m => m.length > 3 ? m.replace(/[sx]$/, "") : m).join("-");
+// « 1 » + « 1 » = 2, « 300 g » + « 700 g » = 1 kg ; sinon les quantités sont écrites à la suite.
+function somme(q) {
+  if (q.length === 1) return q[0];
+  const t = q.map(x => /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(x.trim()));
+  if (t.every(Boolean) && t.every(x => x[2].replace(/s\b/g, "") === t[0][2].replace(/s\b/g, ""))) {
+    let n = t.reduce((a, x) => a + parseFloat(x[1].replace(",", ".")), 0), u = t[0][2];
+    if (n >= 1000 && /^(g|ml)\b/.test(u)) { n /= 1000; u = u.replace(/^g/, "kg").replace(/^ml/, "l"); }
+    u = u.replace(/^(gousse|cuillère|boîte|cube|tranche|botte|tige|branche|sachet)\b/, n > 1 ? "$1s" : "$1");
+    return (Math.round(n * 100) / 100 + (u ? " " + u : "")).replace(".", ",");
+  }
+  return q.join(" + ");
+}
+function articles() {
+  const m = new Map();
+  plats().forEach((p, i) => p.ing.forEach(x => {
+    const k = cleIng(x.nom), a = m.get(k) || { k, nom: x.nom, rayon: x.rayon, q: [], achats: [], prix: [], plats: [], promo: false };
+    if (a.rayon === "Placard" && x.rayon !== "Placard") a.rayon = x.rayon;
+    if (x.qte) a.q.push(x.qte); a.achats.push(x.achat); a.prix.push(x.prix); a.promo = a.promo || x.promo; if (!a.plats.includes(i)) a.plats.push(i);
+    m.set(k, a);
+  }));
+  // Un paquet de riz sert à plusieurs plats : compté une fois. La viande, elle, s'additionne.
+  return [...m.values()].map(a => ({ ...a, qte: somme(a.q), achat: a.achats.length === 1 ? a.achats[0] : "", cout: a.rayon === "Boucherie" ? a.prix.reduce((x, y) => x + y, 0) : Math.max(...a.prix) }));
+}
+let onglet = "rayon";
+// Panier Intermarché (propriétaire seulement) : le serveur remplit, la personne choisit son créneau et paie sur Intermarché.
+const prix = n => n.toFixed(2).replace(".", ",") + " €";
+async function remplirPanier(tout) {
+  try { await api("panier", "POST", { tout }); M.panier = { etat: "en-cours", etape: "J'ouvre Intermarché" }; aller("panier", {}, true); }
+  catch (x) { dire(x.message || "Ça n'est pas parti. Réessaie."); }
+}
+// Relecture seule du panier : le site peut retirer un produit après coup.
+let relu = 0;
+async function relirePanier() { relu = Date.now(); try { await api("panier", "POST", { controle: true }); M.panier.verif = new Date().toISOString(); if (vue.v === "panier") aller("panier", {}, true); } catch (x) {} }
+VUES.panier = () => {
+  teinte("#ffffff");
+  const p = M.panier, nbEnl = (p.enleve || []).length, vide = p.etat === "fini" && !p.n, relit = p.etat === "fini" && !!p.verif, enc = p.etat === "en-cours", fini = p.etat === "fini", ko = p.etat === "erreur" || p.etat === "connexion";
+  const bloc = (t, l) => l && l.length ? `<h3>${t}</h3>${l.map(x => `<p style="padding:8px 0;border-bottom:1px solid #1a0d051f">${x}</p>`).join("")}` : "";
+  const e = ecran(`<div class="haut">${rond("retour", "Retour")}</div>
+    <h1 class="gros" style="margin-top:18px">${enc ? "Je remplis ton panier" : vide ? "Panier vide" : fini ? prix(p.total) : ko ? "Panier pas rempli" : "Ton panier Intermarché"}</h1>
+    <p class="accroche" role="status">${enc ? esc(p.etape || "") : relit ? "Je relis ton panier…" : vide ? "Commande passée ou panier vidé : il n'y a plus rien chez Intermarché." : fini ? `${p.n} produit${p.n > 1 ? "s" : ""} dans ton panier${p.controle && !p.alerte ? ", vérifié à " + new Date(p.controle).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""}. ${nbEnl ? `${nbEnl} article${nbEnl > 1 ? "s n'y sont" : " n'y est"} plus.` : "Il te reste le créneau et le paiement."}` : ko ? esc(p.msg || "Réessaie dans un moment.") : "J'y mets les articles de ta liste, au moins cher. Rien n'est commandé : tu valides toi-même."}</p>
+    <div class="defile liste" tabindex="0">${enc ? `<p style="padding-top:14px">Deux à quatre minutes, avec une double vérification. Tu peux fermer l'appli.</p>` : fini && !vide ? (p.alerte ? `<p style="padding-top:14px">Relecture impossible : ${esc(p.alerte)}</p>` : "") + bloc("Pas trouvé, à ajouter toi-même", (p.manque || []).map(esc)) + bloc("Plus au panier", (p.enleve || []).map(esc)) + bloc("Remplacé", (p.remplace || []).map(x => `<b>${esc(x.nom)}</b> : ${esc(x.par)}`)) + (p.autres ? `<p style="padding-top:14px">${p.autres} autre${p.autres > 1 ? "s" : ""} produit${p.autres > 1 ? "s" : ""} déjà au panier, ${p.autres > 1 ? "laissés" : "laissé"} en place.</p>` : "") : ""}</div>
+    ${enc ? "" : `<div class="act pied">${fini ? `<button class="btn clair go" style="background:#f0ece6">${vide ? "Le remplir" : nbEnl ? "Remplacer" : "Vérifier"}</button><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="https://www.intermarche.com/accueil" target="_blank" rel="noopener">Intermarché</a>` : `<button class="btn go">${ko ? "Réessayer" : "Remplir mon panier"}</button>`}</div>`}`);
+  app.append(e); ajuste($("h1", e), 60, 1, 40);
+  $(".rond", e).onclick = () => aller("liste", {}, true);
+  if (relit) $(".go", e).disabled = true;
+  if (!enc && !relit) {
+    // À l'ouverture, on relit si le dernier contrôle date de plus de deux minutes.
+    const vu = Date.parse(p.controle || p.fin || 0), rate = relu > vu && Date.now() - relu < 600e3;   // une relecture qui échoue n'est pas relancée en boucle
+    if (fini && !vide && !rate && Date.now() - vu > 120e3) relirePanier();
+    $(".go", e).onclick = ev => { ev.currentTarget.disabled = true; remplirPanier(fini && !!nbEnl).finally(() => { const b = $(".go", e); if (b) b.disabled = false; }); }; return; }
+  const t = setInterval(async () => { try { await charger(); if (!M.panier || (relit ? !M.panier.verif : M.panier.etat !== "en-cours")) aller("panier", {}, true); else if (!relit) $(".accroche", e).textContent = M.panier.etape || ""; } catch (x) {} }, 3000);
+  quitter = () => { clearInterval(t); quitter = () => {}; };
+};
+VUES.liste = () => {
+  teinte("#ffffff");
+  const A = articles(), aPrendre = A.filter(a => a.rayon !== "Placard"), total = aPrendre.reduce((x, a) => x + a.cout, 0), port = plats().length * M.semaine.portions;
+  const e = ecran(`<div class="frise" aria-hidden="true">${plats().map(p => `<div style="--c:${p.couleur}">${img(p)}</div>`).join("")}</div><div class="haut" style="position:absolute;top:var(--h);left:24px">${rond("retour", "Retour")}</div>
+    <div class="apres"><h1 class="gros"></h1><p style="font-weight:600;margin-top:6px">Environ ${eur(total)} pour ${port} portions</p></div>
+    <div class="onglets"><button data-o="rayon">Au magasin</button><button data-o="sac">En rentrant</button></div>
+    <div class="defile liste" tabindex="0"></div><div class="act pied"><button class="btn clair p" style="background:#f0ece6">Envoyer</button>${M.panier ? `<button class="btn i">Mon panier</button>` : `<button class="btn f">Mes plats</button>`}</div>`);
+  app.append(e);
+  const h = $("h1", e), titre = () => { const n = aPrendre.filter(a => !suivi().coches.includes(a.k)).length; h.textContent = n ? `${n} article${n > 1 ? "s" : ""}` : "Tout est pris"; };
+  titre(); ajuste(h, 60, 1, 40);
+  const ligne = a => { const c = suivi().coches.includes(a.k);
+    return `<button class="art" role="checkbox" aria-checked="${c}" data-k="${a.k}"><span class="case">${svg("ok")}</span><span><b>${esc(a.nom)}</b><small>${qte(a.achat || a.qte)}${a.achat && a.qte && slug(a.achat) !== slug(a.qte) ? `, il en faut ${qte(a.qte)}` : ""}${a.promo ? ' <span class="promo">Promo</span>' : ""}</small></span><span class="traits" aria-hidden="true">${a.plats.map(i => `<i style="--c:${plats()[i].couleur}"></i>`).join("")}</span></button>`; };
+  const remplir = () => {
+    $$(".onglets button", e).forEach(b => b.setAttribute("aria-pressed", b.dataset.o === onglet));
+    const pl = A.filter(a => a.rayon === "Placard");
+    $(".liste", e).innerHTML = onglet === "rayon"
+      ? RAYONS.map(r => { const l = A.filter(a => a.rayon === r); return l.length ? `<h3>${r}</h3>${l.map(ligne).join("")}` : ""; }).join("") + (pl.length ? `<h3>Placard <small>Tu les as sûrement, vérifie</small></h3>${pl.map(ligne).join("")}` : "")
+      : `<p style="font-weight:600;padding-top:8px">Un sac par plat. Le soir, tu n'en sors qu'un.</p>` + plats().map(p => `<div class="sac" style="--c:${p.couleur}"><h2>${esc(p.court)}</h2>${ingHtml({ ing: p.ing.filter(x => x.rayon !== "Placard") })}</div>`).join("");
+    $(".liste", e).scrollTop = 0;
+    $$(".art", e).forEach(b => b.onclick = () => { const s = suivi(), k = b.dataset.k, i = s.coches.indexOf(k); if (i < 0) s.coches.push(k); else s.coches.splice(i, 1); b.setAttribute("aria-checked", i < 0); titre(); sauverSuivi(); });
+  };
+  $$(".onglets button", e).forEach(b => b.onclick = () => { onglet = b.dataset.o; remplir(); }); remplir();
+  $(".rond", e).onclick = () => aller("semaine", {}, true);
+  if (M.panier) $(".i", e).onclick = () => aller("panier"); else $(".f", e).onclick = () => aller("semaine", {}, true);
+  $(".p", e).onclick = async () => {
+    // Texte fait pour être collé dans Jowzi : une ligne par article, sans titre de rayon qu'il prendrait pour un produit.
+    const l = RAYONS.flatMap(r => aPrendre.filter(a => a.rayon === r && !suivi().coches.includes(a.k)));
+    if (!l.length) return dire("Tout est déjà pris.");
+    const t = "Ma liste de courses. Pour chaque article, prends le moins cher au kilo ou au litre, promos et marque du magasin d'abord :\n" + l.map(a => `- ${a.nom} : ${a.achat || a.qte}`).join("\n");
+    try { if (navigator.share) await navigator.share({ title: "Liste de courses", text: t }); else { await navigator.clipboard.writeText(t); dire("Liste copiée."); } } catch (x) { if (x.name !== "AbortError") dire("L'envoi n'a pas marché."); }
+  };
+};
+
+/* ---------- Un plat ---------- */
+VUES.plat = ({ i }) => {
+  const p = plats()[i]; teinte(p.couleur);
+  const e = ecran(`<div class="haut">${rond("retour", "Retour")}<span class="etq">${duree(p)}</span></div><div class="scene" style="flex:0 1 27%">${img(p)}</div><h1>${esc(p.court)}</h1><p style="font-weight:700;margin:10px 0 2px">Sors ton sac : ${M.semaine.portions} portion${M.semaine.portions > 1 ? "s" : ""}, ${esc(appNom(p.app))}</p>
+    <div class="defile" tabindex="0">${ingHtml(p)}</div><div class="act" style="padding-top:12px"><button class="btn go">${fait(p) ? "Le refaire" : "Je cuisine"}</button></div>`, p.couleur);
+  app.append(e); ajuste($("h1", e), 64, 2, 34);
+  $(".rond", e).onclick = retour; $(".go", e).onclick = () => { son(); aller("cuisine", { i, e: 0 }); };
+};
+
+/* ---------- Cuisine : une étape par écran ---------- */
+// Les minuteurs continuent d'une étape à l'autre et survivent à un rechargement.
+let T = lsGet("courses-minuteurs") || [], audio = null, veille = null;
+const garderT = () => lsSet("courses-minuteurs", T);
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const resteT = t => t.pause != null ? t.pause : (t.fin - Date.now()) / 1000;
+function son() { try { audio = audio || new (window.AudioContext || webkitAudioContext)(); if (audio.state !== "running") audio.resume(); } catch (e) {} }
+function bip() {
+  try { [0, .22, .44].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d; o.frequency.value = 880; o.connect(g); g.connect(audio.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.start(t); o.stop(t + .2); }); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+async function allume() { try { if ("wakeLock" in navigator && !veille) { veille = await navigator.wakeLock.request("screen"); veille.addEventListener("release", () => veille = null); } } catch (e) {} }
+VUES.cuisine = o => {
+  const p = plats()[o.i], k = cle(p), n = p.etapes.length, et = p.etapes[Math.min(o.e || 0, n - 1)], num = Math.min(o.e || 0, n - 1);
+  T = T.filter(t => t.k !== k || p.etapes[t.e]).filter(t => Date.now() - (t.fin || t.cree || 0) < 6 * 36e5);
+  teinte(p.couleur); allume();
+  const e = ecran(`<div class="haut">${rond("croix", "Arrêter la recette", "x")}<span class="etq">Étape ${num + 1} sur ${n}</span></div><div class="autres"></div><div class="scene ${num % 2 ? "gauche" : ""}">${img(p)}</div>
+    <p class="et">${esc(et.t)}</p>${et.r ? `<p class="reg">${esc(et.r)}</p>` : ""}${et.min ? `<button class="chrono" aria-live="off"></button>` : ""}<div class="jauge" aria-hidden="true">${p.etapes.map((_, i) => `<i class="${i <= num ? "ok" : ""}"></i>`).join("")}</div>
+    <div class="act">${num ? `<button class="btn clair av" style="flex:0 0 58px;padding:0" aria-label="Étape d'avant"><span style="display:grid;place-items:center">${svg("retour").replace("<svg", '<svg width="24"')}</span></button>` : ""}${et.min ? `<button class="btn clair mi"></button>` : ""}<button class="btn su">${num < n - 1 ? "Suivant" : "C'est prêt"}</button></div>`, p.couleur);
+  app.append(e);
+  // Le texte garde sa taille confortable et ne descend que si l'écran est petit.
+  const tx = $(".et", e), sc = $(".scene", e);
+  const caler = () => {
+    sc.style.display = ""; e.classList.remove("serre");
+    for (let s = innerHeight < 640 ? 22 : 28; s >= 17; s--) { tx.style.fontSize = s + "px"; if (sc.offsetHeight >= innerHeight * .2 && e.scrollHeight <= e.clientHeight) return; }
+    if (e.scrollHeight <= e.clientHeight && sc.offsetHeight >= 60) return;
+    e.classList.add("serre"); if (e.scrollHeight > e.clientHeight || sc.offsetHeight < 60) sc.style.display = "none";
+  };
+  const mien = () => T.find(t => t.k === k && t.e === num);
+  const bascule = () => {
+    son(); let t = mien();
+    if (!t) T.push(t = { k, i: o.i, e: num, nom: p.court, fin: Date.now() + et.min * 60e3, pause: null, sonne: false, cree: Date.now() });
+    else if (t.sonne || resteT(t) <= 0) T = T.filter(x => x !== t);
+    else if (t.pause != null) { t.fin = Date.now() + t.pause * 1000; t.pause = null; }
+    else t.pause = resteT(t);
+    garderT(); peindre();
+  };
+  const peindre = () => {
+    const t = mien();
+    if (et.min) {
+      const r = t ? resteT(t) : et.min * 60, c = $(".chrono", e), fini = t && r <= 0;
+      c.textContent = mmss(r); c.classList.toggle("sonne", !!fini); c.setAttribute("aria-label", `Minuteur, ${mmss(r)}`);
+      $(".mi", e).textContent = !t ? "Lancer" : fini ? "Arrêter" : t.pause != null ? "Reprendre" : "Pause";
+    }
+    const aut = T.filter(x => x !== t);
+    const h = aut.map(x => `<button class="etq ${resteT(x) <= 0 ? "sonne" : ""}" data-e="${x.e}" data-i="${x.i}">${x.k === k ? "Étape " + (x.e + 1) : esc(x.nom)} : ${resteT(x) <= 0 ? "c'est cuit" : mmss(resteT(x))}</button>`).join("");
+    const z = $(".autres", e); if (z.dataset.h !== h) { const nb = z.children.length; z.dataset.h = h; z.innerHTML = h; if (nb !== aut.length) caler(); }
+  };
+  $(".autres", e).onclick = ev => { const b = ev.target.closest("button"); if (!b) return; const x = T.find(t => t.e === +b.dataset.e && t.i === +b.dataset.i); if (!x) return; if (resteT(x) <= 0) { T = T.filter(t => t !== x); garderT(); peindre(); } else if (plats()[x.i] && cle(plats()[x.i]) === x.k) aller("cuisine", { i: x.i, e: x.e }, true); };
+  if (et.min) { $(".mi", e).onclick = bascule; $(".chrono", e).onclick = bascule; }
+  if (num) $(".av", e).onclick = () => aller("cuisine", { i: o.i, e: num - 1 }, true);
+  $(".su", e).onclick = () => { son(); num < n - 1 ? aller("cuisine", { i: o.i, e: num + 1 }, true) : aller("fin", { i: o.i }, true); };
+  $(".x", e).onclick = () => { const l = T.filter(t => t.k === k && resteT(t) > 0).length; T = T.filter(t => t.k !== k); garderT(); if (l) dire("Minuteur arrêté."); retour(); };
+  caler(); peindre();
+  const top = setInterval(peindre, 250);
+  quitter = () => { clearInterval(top); quitter = () => {}; };
+};
+// Sonnerie : surveillée partout, pas seulement sur l'étape affichée.
+let bipT = 0;
+setInterval(() => { const s = T.filter(t => t.pause == null && resteT(t) <= 0 && resteT(t) > -120); if (!s.length) return; s.forEach(t => { if (!t.sonne) { t.sonne = true; garderT(); if (vue.v !== "cuisine") dire(`${t.nom} : c'est cuit.`, 8000); } }); if (Date.now() - bipT > 2500) { bipT = Date.now(); bip(); } }, 400);
+
+/* ---------- À table ---------- */
+VUES.fin = ({ i }) => {
+  const p = plats()[i], k = cle(p); teinte(p.couleur);
+  if (!fait(p)) { suivi().faits.push(k); sauverSuivi(); }
+  T = T.filter(t => t.k !== k); garderT(); if (veille) veille.release().catch(() => {});
+  const e = ecran(`<div class="haut"><span></span>${rond("croix", "Fermer", "x")}</div><div class="scene">${img(p)}</div><h1>À table !</h1><p class="accroche">Dis-moi après manger, je m'en sers pour jeudi.</p>
+    <div class="act" style="margin-top:20px"><button class="btn" data-n="encore">Encore !</button><button class="btn clair" data-n="bien">Bien</button><button class="btn clair" data-n="bof">Bof</button></div>`, p.couleur);
+  app.append(e); ajuste($("h1", e), 104, 1, 50);
+  $(".x", e).onclick = () => aller("semaine", {}, true);
+  $$("[data-n]", e).forEach(b => b.onclick = () => { suivi().notes[k] = b.dataset.n; sauverSuivi(); aller("semaine", {}, true); dire({ encore: "Noté, il reviendra.", bien: "Noté.", bof: "Noté, il ne reviendra pas." }[b.dataset.n]); });
+};
+
+/* ---------- Barre du bas ---------- */
+const ONGLETS = [["Manger", ["semaine", "choix", "attente"]], ["Bouger", ["bouger"]], ["Progrès", ["progres"]]];
+const avecBarre = v => ONGLETS.some(o => o[1].includes(v));
+function barre(v) {
+  const n = document.createElement("nav"); n.className = "barre"; n.setAttribute("aria-label", "Menu");
+  n.innerHTML = ONGLETS.map(([t, l]) => `<button ${l.includes(v) ? 'aria-current="page"' : ""}>${t}</button>`).join("");
+  $$("button", n).forEach((b, i) => b.onclick = () => { if (i || !ONGLETS[0][1].includes(vue.v)) aller(i ? ONGLETS[i][1][0] : accueil(), {}, true); });
+  app.append(n);
+}
+
+/* ---------- Bouger ---------- */
+const ROSE = "#f28cb1", VERT = "#7cc9a0", JAUNE = "#f4c542";
+let tSport;
+function sauverSport() { garderM(); lsSet("courses-retard-sport", M.sport); clearTimeout(tSport); tSport = setTimeout(envoyerSport, 350); }
+async function envoyerSport() {
+  const s = lsGet("courses-retard-sport"); if (!s) return true;
+  try { await api("doc/sport", "PUT", s); if (JSON.stringify(lsGet("courses-retard-sport")) === JSON.stringify(s)) localStorage.removeItem("courses-retard-sport"); return true; } catch (e) { return false; }
+}
+const maj1 = t => t[0].toUpperCase() + t.slice(1);
+const jourLong = t => P.versDate(t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/ 1 /, " 1er ");
+const jourCourt = t => P.versDate(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+function quand(t) {
+  const a = P.jour();
+  return t === a ? "Aujourd'hui" : t === P.plus(a, 1) ? "Demain" : maj1(t < P.plus(a, 7) ? P.versDate(t).toLocaleDateString("fr-FR", { weekday: "long" }) : jourLong(t));
+}
+const heureFr = h => String(h || "18:30").replace(/^0/, "").replace(":", " h ").replace(/ 00$/, "");
+const pluriel = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+const exo = ([k, n]) => P.EX[k].s ? `${n} secondes de ${P.EX[k].nom.toLowerCase()}` : `${n} ${P.EX[k].nom.toLowerCase()}`;
+const contenu = p => { const s = P.SPORT[p - 1], l = s.ex.map(exo); return `${s.tours} tours\u00a0: ${l.slice(0, -1).join(", ")} et ${l[l.length - 1]}.`; };
+// Ce que le niveau p ajoute au précédent, en une phrase courte.
+function plusFort(p) {
+  const a = P.SPORT[p - 2], b = P.SPORT[p - 1]; if (!a || !b) return "";
+  if (b.tours > a.tours) return `${b.tours} tours au lieu de\u00a0${a.tours}`;
+  const n = b.ex.find(x => !a.ex.some(y => y[0] === x[0]));
+  if (n) return `les ${P.EX[n[0]].nom.toLowerCase()} arrivent`.replace("les gainage arrivent", "le gainage se fait jambes tendues").replace("les pompes arrivent", "les pompes se font jambes tendues");
+  const x = b.ex.find(x => a.ex.some(y => y[0] === x[0] && y[1] < x[1]));
+  return x ? `${exo(x)} au lieu de ${a.ex.find(y => y[0] === x[0])[1]}` : "un peu plus long";
+}
+// La barre se charge avec les niveaux : un petit disque, puis un grand, jusqu'à six par côté.
+const DISQUES = ["orange", "courgette", "betterave", "radis", "concombre", "carotte"];
+function haltere(p) {
+  const n = Math.ceil(p / 2); let d = "", bout = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    const r = (92 - i * 7) * (i === n - 1 && p % 2 ? .74 : 1), x = 48 + 72 + i * 27;
+    bout = Math.max(bout, x + r);
+    for (const s of [-1, 1]) d += `<image href="/d/${DISQUES[i]}.webp" x="${s * x - r}" y="${-r}" width="${2 * r}" height="${2 * r}"/>`;
+  }
+  const l = Math.max(bout + 14, 205);
+  return `<svg class="haltere" viewBox="${-l} -100 ${2 * l} 200" aria-hidden="true"><path d="M${-l} 0H${l}" stroke="#1a0d05" stroke-width="15" stroke-linecap="round"/>${d}<path d="M-40 0H40" stroke="#1a0d05" stroke-width="24" stroke-linecap="round"/></svg>`;
+}
+const enCours = () => { const s = lsGet("courses-seance"); return s && s.d === P.jour() && P.SPORT[s.p - 1] ? s : null; };
+VUES.bouger = () => {
+  teinte(ROSE);
+  if (!M.sport) {
+    const e = ecran(`<div class="haut"></div><div class="scene">${haltere(1)}</div><h1>On bouge\u00a0?</h1><p class="accroche">${P.minutes(1)} minutes pour commencer, à la maison, sans matériel. Chaque semaine tenue ajoute un petit cran.</p><div class="act" style="margin-top:20px"><button class="btn go">Choisir mes jours</button></div>`, ROSE);
+    app.append(e); ajuste($("h1", e), 74, 1); $(".go", e).onclick = () => aller("jours"); return;
+  }
+  const s = P.sport(M.sport), h = heureFr(M.sport.heure), reste = enCours();
+  const suite = s.prochain ? `${quand(s.prochain)} à ${h}` : "";
+  const p = s.faitAuj && s.prochain && P.lundi(s.prochain) > s.semaine.lundi ? s.demain : s.palier;
+  const e = ecran(`<div class="haut"><span class="etq">Niveau ${p} sur ${P.MAX}</span>${rond("cloche", "Mes jours et mes rappels", "r")}</div><div class="scene">${haltere(p)}</div>
+    <h1>${s.faitAuj ? "C'est fait" : P.minutes(p) + " minutes"}</h1><p class="accroche"><b>${s.faitAuj ? (suite ? "La prochaine : " + suite[0].toLowerCase() + suite.slice(1) : "") : suite}.</b> ${contenu(p)}</p>
+    <div class="semn"><div class="jauge" aria-hidden="true">${Array.from({ length: Math.max(s.objectif, s.faites) }, (_, i) => `<i class="${i < s.faites ? "ok" : ""}"></i>`).join("")}</div><span>${s.semaine.prevus || s.faites ? `${pluriel(s.faites, "séance")} sur ${s.objectif} cette semaine` : `${pluriel(M.sport.jours.length, "séance")} par semaine`}</span></div>
+    <div class="act">${s.faitAuj && !reste ? `<button class="btn clair pr">Voir mes progrès</button>` : `<button class="btn go">${reste ? "Reprendre la séance" : "Je m'y mets"}</button>`}</div>`, ROSE);
+  app.append(e); ajuste($("h1", e), 74, 1, 40);
+  $(".r", e).onclick = () => aller("jours");
+  if ($(".pr", e)) $(".pr", e).onclick = () => aller("progres", { o: "sport" }, true);
+  else $(".go", e).onclick = () => { son(); if (!reste) lsSet("courses-seance", { d: P.jour(), p, o: Math.max(1, M.sport.jours.length), e: 0, ok: [], t: null }); aller("seance"); };
+};
+
+/* ---------- Mes jours et mes rappels ---------- */
+const saitRappeler = () => !!M.push && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const octets = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function brancherRappels(demander) {
+  if (!saitRappeler()) return "absent";
+  if ((demander ? await Notification.requestPermission() : Notification.permission) !== "granted") return "refus";
+  try {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, ko) => setTimeout(() => ko(new Error("attente")), 8000))]);
+    const cleS = octets(M.push.cle); let sub = await reg.pushManager.getSubscription();
+    const k = sub && sub.options && sub.options.applicationServerKey;
+    if (k && new Uint8Array(k).join() !== cleS.join()) { await sub.unsubscribe(); sub = null; }
+    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleS });
+    if (demander || lsGet("courses-rappels") !== sub.endpoint || !M.push.n) { await api("push", "POST", { sub: sub.toJSON() }); lsSet("courses-rappels", sub.endpoint); M.push.n = M.push.n || 1; garderM(); }
+    return "ok";
+  } catch (x) { return "echec"; }
+}
+const NONRAPPEL = { absent: "Ce navigateur ne sait pas recevoir les rappels.", refus: "Les notifications sont bloquées : autorise-les pour Mes dîners dans les réglages du téléphone.", echec: "Les rappels n'ont pas pu être branchés. Réessaie avec du réseau." };
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+VUES.jours = () => {
+  teinte("#ffffff");
+  const neuf = !M.sport, d = M.sport || { debut: P.plus(P.lundi(P.jour()), 7), jours: [1, 4], heure: "18:30", rappels: true, menus: true, seances: [] };
+  const ios = /iPhone|iPad/.test(navigator.userAgent), pose = matchMedia("(display-mode:standalone)").matches || navigator.standalone, sait = saitRappeler();
+  const coche = (k, t) => `<button type="button" class="coche" role="checkbox" data-k="${k}" aria-checked="${!!d[k]}"><span class="case">${svg("ok")}</span><span>${t}</span></button>`;
+  const e = ecran(`<div class="haut"><h1 class="gros" style="flex:1">Mes jours</h1>${rond("croix", "Fermer", "x")}</div><div class="defile regl" style="margin-top:10px">
+    <div class="lab">Je bouge le</div><div class="puces" id="jrs">${JOURS.map((j, i) => `<button type="button" data-j="${i + 1}" aria-pressed="${d.jours.includes(i + 1)}">${j}</button>`).join("")}</div>
+    <p class="note" id="combien"></p>
+    <label for="heure">À quelle heure</label><input class="champ heure" type="time" id="heure" value="${esc(d.heure)}">
+    <div class="lab" style="margin-bottom:0">Me prévenir</div>${coche("rappels", "Quand c'est l'heure de bouger")}${coche("menus", "Quand mes nouveaux plats sont prêts")}
+    ${sait ? `<button class="btn clair es" style="background:#f0ece6;margin-top:6px">M'envoyer un essai</button><p class="note" id="esdit" role="status"></p>` : `<p class="note">${ios && !pose ? "Sur iPhone, les rappels marchent seulement depuis l'icône : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ». Ouvre l'appli par cette icône et reviens ici." : NONRAPPEL.absent}</p>`}
+    <p class="note" style="margin-top:18px">Une douleur ou un vertige : tu arrêtes. Un souci de santé : parles-en d'abord à ton médecin.</p><div style="height:16px"></div></div>
+    <div class="act pied"><button class="btn va">C'est réglé</button></div>`);
+  app.append(e); ajuste($("h1", e), 60, 1, 34);
+  $(".x", e).style.background = "#f0ece6"; $(".x", e).onclick = retour;
+  const change = () => { if (!neuf) { M.sport = d; sauverSport(); } };
+  const dit = () => { const n = d.jours.length; $("#combien").textContent = !n ? "Choisis au moins un jour." : n > 4 ? "Garde au moins deux jours de repos, surtout au début." : neuf ? `On commence le ${jourLong(P.plus(d.debut, d.jours[0] - 1))}.` : ""; };
+  $$("#jrs button").forEach(b => b.onclick = () => {
+    const j = +b.dataset.j, on = !d.jours.includes(j); if (!on && d.jours.length === 1 && !neuf) return dire("Garde au moins un jour.");
+    d.jours = (on ? [...d.jours, j] : d.jours.filter(x => x !== j)).sort(); b.setAttribute("aria-pressed", on); dit(); change();
+  });
+  $("#heure").onchange = ev => { if (/^\d\d:\d\d$/.test(ev.target.value)) { d.heure = ev.target.value; change(); } };
+  $$(".coche", e).forEach(b => b.onclick = async () => {
+    d[b.dataset.k] = !d[b.dataset.k]; b.setAttribute("aria-checked", d[b.dataset.k]); change();
+    if (!neuf && d[b.dataset.k] && sait) { const r = await brancherRappels(true); if (r !== "ok") dire(NONRAPPEL[r], 6000); }
+  });
+  if ($(".es", e)) $(".es", e).onclick = async () => {
+    const z = $("#esdit"), b = $(".es", e); b.disabled = true; z.textContent = "J'envoie…";
+    let t = await brancherRappels(true);
+    if (t === "ok") try { const r = await api("push/essai", "POST", {}); t = r.envois.some(x => x.ok) ? "Parti. La notification arrive dans quelques secondes." : "Le service de notifications a refusé l'envoi. Réessaie dans une minute."; } catch (x) { t = x.statut ? x.message : "Pas de réseau. Réessaie."; }
+    else t = NONRAPPEL[t];
+    z.textContent = t; b.disabled = false;
+  };
+  $(".va", e).onclick = async () => {
+    if (!d.jours.length) { const c = $("#combien"); if (!matchMedia("(prefers-reduced-motion:reduce)").matches) c.animate({ transform: ["none", "translateX(-7px)", "translateX(7px)", "none"] }, { duration: 260 }); return; }
+    const veut = (d.rappels || d.menus) && sait, r = veut ? await brancherRappels(true) : "ok";
+    M.sport = d; sauverSport(); if (vue.v === "jours") retour();
+    if (r !== "ok") setTimeout(() => dire(NONRAPPEL[r], 7000), 400);
+  };
+  dit();
+};
+
+/* ---------- Le bonhomme : papier découpé, vu de côté ---------- */
+const rad = a => a * Math.PI / 180, vers = (p, a, l) => [p[0] + l * Math.cos(rad(a)), p[1] - l * Math.sin(rad(a))];
+function pli(a, b, l, m, s) { // milieu du membre (genou ou coude)
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(l + m - .01, Math.max(1, Math.hypot(dx, dy))), k = (l * l - m * m + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l * l - k * k)), D = Math.hypot(dx, dy) || 1;
+  return [a[0] + dx / D * k + s * dy / D * h, a[1] + dy / D * k - s * dx / D * h];
+}
+const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : a + (b - a) * t;
+const planche = (pied, a, genoux) => { const h = vers(pied, a, genoux ? 40 : 80); return { h, t: a }; };
+// t va de 0 à 1 et revient ; w tourne sans arrêt (marche, bras).
+const POSES = {
+  squat: t => ({ h: mix([120, 106], [92, 148], t), t: mix(90, 62, t), m: mix([[126, 107]], [[170, 98]], t), p: [[122, 184], [132, 184]] }),
+  fente: t => ({ h: mix([116, 106], [112, 144], t), t: 90, m: mix([[120, 107]], [[118, 146]], t), p: [mix([122, 184], [160, 184], Math.min(1, t * 1.6)), mix([112, 184], [66, 182], Math.min(1, t * 1.6))] }),
+  marche: (t, w) => { const l = Math.sin(w); return { h: [118, 105], t: 88, m: [[118 - 26 * l, 98], [118 + 26 * l, 98]], p: [[122 + 8 * Math.max(0, l), 184 - 42 * Math.max(0, l)], [118 + 8 * Math.max(0, -l), 184 - 42 * Math.max(0, -l)]], ce: -1 }; },
+  bras: (t, w) => { const o = [118, 53]; return { h: [118, 105], t: 90, m: [vers(o, -w * 57.3, 55), vers(o, -w * 57.3 + 180, 55)], p: [[126, 184], [114, 184]] }; },
+  pompe: t => ({ ...planche([46, 182], mix(24, 9, t)), p: [[46, 182]], m: [[170, 184]] }),
+  pompegenoux: t => ({ ...planche([84, 182], mix(36, 13, t), 1), g: [84, 182], p: [[46, 172]], m: [[162, 184]] }),
+  pompeplan: t => ({ ...planche([58, 184], mix(50, 37, t)), p: [[58, 184]], m: [[192, 106]], plan: 1 }),
+  gainage: t => ({ ...planche([31, 183], 12.2 + t * .5), p: [[31, 183]], c: [160, 184], m: [[188, 184]] }),
+  gainagegenoux: t => ({ ...planche([72, 183], 17.7 + t * .6, 1), g: [72, 183], p: [[34, 172]], c: [160, 184], m: [[188, 184]] }),
+  pont: t => { const h = mix([122, 176], [115, 146], t), e = [70, 176]; return { h, e, tete: [44, 173], m: [[122, 184]], p: [[158, 184]] }; },
+};
+function corps(k, t, w = 0) {
+  const o = POSES[k](t, w), e = o.e || vers(o.h, o.t, 52), tete = o.tete || vers(e, o.t, 27), n = v => v.map(x => x.toFixed(1)).join(" ");
+  const jambe = p => `M${n(o.h)}L${n(o.g || pli(o.h, p, 40, 40, 1))}L${n(p)}`, bras = m => `M${n(e)}L${n(o.c || pli(e, m, 28, 28, -1))}L${n(m)}`;
+  const debout = ["squat", "fente", "marche", "bras"].includes(k), pied = p => debout ? `M${n(p)}h11` : "";
+  const g = (d, l, a) => d ? `<path d="${d}" fill="none" stroke="#1a0d05" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round"${a ? ' opacity=".42"' : ""}/>` : "";
+  return `<path d="M-300 193H560" stroke="#1a0d05" stroke-width="4"/>${o.plan ? '<path d="M182 112h150v14h-12v66h-126v-66h-12z" fill="#fff"/>' : ""}${o.m[1] ? g(bras(o.m[1]), 12, 1) : ""}${o.p[1] ? g(jambe(o.p[1]) + pied(o.p[1]), 16, 1) : ""}
+    ${g(jambe(o.p[0]) + pied(o.p[0]), 16)}<path d="M${n(o.h)}L${n(e)}" stroke="#fff" stroke-width="29" stroke-linecap="round"/>${g(bras(o.m[0]), 12)}<image href="/d/orange.webp" x="${tete[0] - 18}" y="${tete[1] - 18}" width="36" height="36"/>`;
+}
+const CADRE = { squat: "60 8 130 190", fente: "50 8 140 190", marche: "60 8 120 190", bras: "50 -8 136 206", pompeplan: "44 40 190 158", pompe: "28 84 206 116", pompegenoux: "28 74 206 126" };
+function bonhomme(z, k) {
+  z.innerHTML = `<svg viewBox="${CADRE[k] || "24 88 176 110"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>`;
+  const s = z.firstChild, lent = /gainage/.test(k) ? 4200 : 2600; let r = 0;
+  if (calme) { s.innerHTML = corps(k, 1, .9); return () => {}; }
+  const t0 = performance.now(), tour = t => { const x = (t - t0) / lent * 2 * Math.PI; s.innerHTML = corps(k, (1 - Math.cos(x)) / 2, k === "bras" ? x * 1.1 : x * 1.6); r = requestAnimationFrame(tour); };
+  tour(t0); return () => cancelAnimationFrame(r);
+}
+
+/* ---------- La séance : un exercice par écran ---------- */
+function tic() { try { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime; o.frequency.value = 520; o.connect(g); g.connect(audio.destination); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.start(t); o.stop(t + .1); } catch (e) {} }
+function finirSeance(s, arret) {
+  const E = P.etapes(s.p), total = E.filter(x => x.tour && x.k !== "pause").length, f = s.ok.length / total;
+  localStorage.removeItem("courses-seance");
+  if (!s.ok.length) { if (arret) return retour(); return aller("bouger", {}, true); }
+  // Une séance menée au bout compte, même avec un ou deux exercices passés.
+  M.sport.seances = [...(M.sport.seances || []).filter(x => x.d !== s.d || x.f >= 1), { d: s.d, p: s.p, o: s.o, f: !arret && f >= .5 ? 1 : Math.min(.99, +f.toFixed(2)), r: "", m: Math.max(1, Math.round(P.minutes(s.p) * f)) }];
+  sauverSport(); aller("bravo", {}, true);
+}
+VUES.seance = () => {
+  const s = enCours(), E = P.etapes(s.p), i = Math.min(s.e, E.length - 1), x = E[i], pause = x.k === "pause", ex = P.EX[x.k], chrono = pause || !!ex.s, seul = pause || x.chauffe, suivante = E[i + 1];
+  const garder = () => lsSet("courses-seance", s), coul = pause ? VERT : ROSE;
+  const passer = (n, ok) => { son(); if (ok && x.tour && !pause && !s.ok.includes(i)) s.ok.push(i); s.t = null; if (n >= E.length) return finirSeance(s); s.e = Math.max(0, n); garder(); montrer(vue); };
+  teinte(coul); allume();
+  if (seul && !s.t) { s.t = { fin: Date.now() + x.n * 1000, pause: null }; garder(); }
+  const e = ecran(`<div class="haut">${rond("croix", "Arrêter la séance", "x")}<span class="etq">${x.chauffe ? "Échauffement" : `Tour ${x.tour} sur ${P.SPORT[s.p - 1].tours}`}</span></div><div class="scene">${pause ? '<img class="tourne" src="/d/concombre.webp" alt="">' : ""}</div>
+    <h1>${pause ? "Souffle" : esc(ex.nom)}</h1>${chrono ? `<p class="chrono" role="timer"></p>` : `<p class="fois">${x.n}<small>fois</small></p>`}<p class="accroche">${pause ? `Ensuite : ${esc(exo([suivante.k, suivante.n]))}.` : esc(ex.dit)}</p>
+    <div class="jauge" aria-hidden="true">${E.map((_, j) => `<i class="${j <= i ? "ok" : ""}"></i>`).join("")}</div>
+    <div class="act">${i ? `<button class="btn clair av" style="flex:0 0 58px;padding:0" aria-label="Étape d'avant"><span style="display:grid;place-items:center">${svg("retour").replace("<svg", '<svg width="24"')}</span></button>` : ""}${chrono ? `<button class="btn mi"></button><button class="btn clair pa">Passer</button>` : `<button class="btn fa">Fait</button>`}</div>`, coul, "seance");
+  app.append(e); ajuste($("h1", e), 58, 2, 30);
+  const stop = pause ? () => {} : bonhomme($(".scene", e), x.k);
+  let dernier = 0;
+  const peindre = () => {
+    if (!chrono) return;
+    const t = s.t, r = !t ? x.n : t.pause != null ? t.pause : (t.fin - Date.now()) / 1000, z = $(".chrono", e), pret = t && t.pret;
+    if (t && t.pause == null && r <= 0) {
+      if (pret) { s.t = { fin: Date.now() + x.n * 1000, pause: null }; garder(); bip(); return peindre(); }
+      bip(); return passer(i + 1, true);
+    }
+    const n = Math.ceil(r); if (t && t.pause == null && n <= 3 && n !== dernier) { dernier = n; tic(); }
+    z.textContent = pret ? n : mmss(r); $("h1", e).textContent = pret ? "En place" : pause ? "Souffle" : ex.nom;
+    $(".mi", e).textContent = !t ? "Lancer" : t.pause != null ? "Reprendre" : "Pause";
+  };
+  if (chrono) {
+    $(".mi", e).onclick = () => { son(); const t = s.t; if (!t) s.t = { fin: Date.now() + 5000, pause: null, pret: 1 }; else if (t.pause != null) { t.fin = Date.now() + t.pause * 1000; t.pause = null; } else t.pause = Math.max(0, (t.fin - Date.now()) / 1000); garder(); peindre(); };
+    $(".pa", e).onclick = () => passer(i + 1, false);
+  } else $(".fa", e).onclick = () => passer(i + 1, true);
+  if (i) $(".av", e).onclick = () => { s.ok = s.ok.filter(j => j < i - 1); passer(i - 1, false); };
+  $(".x", e).onclick = () => finirSeance(s, true);
+  peindre(); const top = setInterval(peindre, 200);
+  quitter = () => { clearInterval(top); stop(); quitter = () => {}; };
+};
+VUES.bravo = () => {
+  teinte(ROSE);
+  const l = M.sport.seances, z = l[l.length - 1], s = P.sport(M.sport), plein = z.f >= 1, monte = plein && s.semaine.tenue && s.demain > s.palier;
+  const manque = s.objectif - s.faites;
+  const e = ecran(`<div class="haut"></div><div class="scene">${haltere(monte ? s.demain : s.palier)}</div><h1>${plein ? "C'est fait" : "C'est déjà ça"}</h1>
+    <p class="accroche">${!plein ? "Tes minutes sont comptées. Une séance entière fera avancer la semaine." : monte ? `Semaine tenue. Dès lundi, niveau ${s.demain} : ${plusFort(s.demain)}.` : manque > 0 ? `Encore ${pluriel(manque, "séance")} cette semaine et tu montes d'un niveau.` : "Semaine tenue."}</p>
+    <p class="accroche" style="margin-bottom:14px">C'était comment ? Une semaine trop dure, et la suivante redescend d'un cran.</p>
+    <div class="act"><button class="btn clair" data-r="dur">Trop dur</button><button class="btn" data-r="bien">Bien</button></div>`, ROSE);
+  app.append(e); ajuste($("h1", e), 74, 1, 36);
+  $$("[data-r]", e).forEach(b => b.onclick = () => { z.r = b.dataset.r; sauverSport(); aller("bouger", {}, true); });
+};
+
+/* ---------- Progrès ---------- */
+VUES.progres = o => {
+  teinte(JAUNE);
+  const quoi = o.o === "assiette" ? "assiette" : "sport", c = quoi === "sport" ? progresSport() : progresAssiette();
+  const e = ecran(`<div class="onglets"><button aria-pressed="${quoi === "sport"}" data-o="sport">Sport</button><button aria-pressed="${quoi !== "sport"}" data-o="assiette">Assiette</button></div>
+    <h1>${c.titre} <small>${c.sous}</small></h1><p class="accroche">${c.phrase}</p><p class="lu" role="status"></p><div class="courbe" tabindex="0" role="img" aria-label="${esc(c.aria)}"></div>
+    <div class="act" style="margin-top:6px"><button class="btn nu ch">Voir les chiffres</button></div>`, JAUNE, "progres");
+  app.append(e); const h = $("h1", e); h.style.fontSize = innerHeight < 640 ? "48px" : "64px";
+  $$("[data-o]", e).forEach(b => b.onclick = () => aller("progres", { o: b.dataset.o }, true));
+  courbe($(".courbe", e), $(".lu", e), c);
+  $(".ch", e).onclick = () => {
+    const v = document.createElement("div"); v.className = "volet"; v.style.setProperty("--c", JAUNE);
+    v.innerHTML = `<div class="haut"><h2 class="gros" style="flex:1;font-size:44px">Les chiffres</h2>${rond("croix", "Fermer", "x")}</div><div class="defile" style="margin-top:14px"><table class="tab"><tr><th>Semaine du</th><th>${c.unite}</th><th></th></tr>${c.pts.map(q => `<tr><td>${jourCourt(q.l)}</td><td>${q.y} ${c.u}</td><td>${q.etat}</td></tr>`).join("")}</table><p class="note" style="color:inherit">${c.note}</p></div>`;
+    app.append(v); $(".x", v).onclick = () => { v.remove(); $(".ch", e).focus(); }; $(".x", v).focus();
+  };
+};
+function progresSport() {
+  const doc = M.sport || { debut: P.plus(P.lundi(P.jour()), 7), jours: [1, 4], seances: [] }, s = P.sport(doc), n = Math.max(1, doc.jours.length), cette = P.lundi(P.jour());
+  const passe = s.semaines.filter(w => w.lundi < cette || w.tenue).slice(-14), suite = P.suiteSport(s, n).filter(w => !passe.some(q => q.lundi === w.lundi));
+  const pts = [...passe.map(w => ({ l: w.lundi, y: w.min, vrai: 1, etat: `${pluriel(w.n, "séance")} sur\u00a0${w.o}` })),
+    ...suite.map(w => ({ l: w.lundi, y: w.min, enc: w.lundi === cette, etat: w.lundi === cette && s.semaine.min ? `prévu, ${s.semaine.min} min faites` : `prévu, niveau ${w.p}` }))];
+  const manque = s.objectif - s.faites, haut = s.palier >= P.MAX, proch = Math.min(P.MAX, s.palier + 1);
+  return { titre: `Niveau ${s.palier}`, sous: `sur ${P.MAX}`, pts, u: "min", unite: "Minutes", bas: 0, note: "Une séance entière compte pour la semaine. Une séance arrêtée en route garde ses minutes.",
+    phrase: !M.sport ? "Choisis tes jours dans Bouger : ta courbe démarre à la première séance." : haut ? "Dernier niveau atteint. Il suffit de garder le rythme." : s.semaine.tenue ? (s.demain > s.palier ? `Semaine tenue. Dès lundi, niveau ${s.demain} : ${plusFort(s.demain)}.` : "Semaine tenue, mais dure : on reste doux la suivante.") : `${!s.semaine.prevus && !s.faites ? pluriel(n, "séance") + " dans la semaine" : "Encore " + pluriel(manque, "séance") + " cette semaine"} et tu passes au niveau ${proch} : ${plusFort(proch)}.`,
+    aria: `Minutes de sport par semaine, de ${pts[0].y} à ${pts[pts.length - 1].y} minutes si le rythme est tenu.` };
+}
+function progresAssiette() {
+  const a = P.assiette(M.historique, M.semaine, M.suivi), cette = P.lundi(P.jour()), k = a.encours;
+  const der = {}; a.semaines.forEach(w => der[w.lundi] = w); // une seule valeur par semaine : la dernière
+  const passe = Object.values(der).filter(w => !w.encours || w.tenue).slice(-14), suite = P.suiteAssiette(a).filter(w => !passe.some(q => q.lundi === w.lundi));
+  const pts = [...passe.map(w => ({ l: w.lundi, y: w.leg, vrai: 1, etat: `${pluriel(w.faits, "plat")} sur\u00a0${w.n}` })), ...suite.map((w, i) => ({ l: w.lundi, y: w.leg, enc: !!k && w.lundi === k.lundi, etat: k && w.lundi === k.lundi ? `${pluriel(k.faits, "plat")} sur\u00a0${k.n}` : `visé, cran ${w.p}` }))];
+  const g = k ? k.leg : a.semaines.length ? a.semaines[a.semaines.length - 1].leg : P.ASSIETTE[0].cible, manque = k ? k.faut - k.faits : 0, neuf = P.ASSIETTE[Math.min(P.ASSIETTE.length, a.palier + 1) - 1].neuf;
+  return { titre: `${g} g`, sous: "de légumes par dîner", pts, u: "g", unite: "Légumes", bas: 200, note: "Par personne et par dîner, estimé d'après les quantités des recettes.",
+    phrase: a.palier >= P.ASSIETTE.length ? "Dernier cran atteint : la moitié de l'assiette en légumes." : k && !k.tenue ? `Encore ${pluriel(manque, "plat")} à cuisiner et tes prochains menus montent d'un cran. Au programme : ${neuf[0].toLowerCase() + neuf.slice(1)}.` : k ? `C'est gagné : tes prochains menus montent d'un cran. Au programme : ${neuf[0].toLowerCase() + neuf.slice(1)}.` : "Garde tes plats de la semaine et la courbe démarre.",
+    aria: `Grammes de légumes par dîner, de ${pts[0].y} à ${pts[pts.length - 1].y} grammes si le rythme est tenu.` };
+}
+// Une seule encre : trait plein = fait, pointillé = à venir si le rythme est tenu.
+function courbe(z, lu, c) {
+  const L = z.clientWidth, H = z.clientHeight, g = 4, d = 10, b = 26, h = 24, pts = c.pts, t0 = +P.versDate(pts[0].l), t1 = Math.max(+P.versDate(pts[pts.length - 1].l), t0 + 6048e5);
+  const max = Math.max(...pts.map(q => q.y)), pas = [5, 10, 15, 20, 30, 50, 100].find(p => (max - c.bas) / p <= 3) || 200, top = Math.max(max, c.bas + pas);
+  const X = q => g + 34 + (P.versDate(q.l) - t0) / (t1 - t0) * (L - g - d - 44), Y = v => h + (top - Math.max(c.bas, v)) / (top - c.bas) * (H - h - b);
+  const chemin = l => l.map((q, i) => (i ? "L" : "M") + X(q).toFixed(1) + " " + Y(q.y).toFixed(1)).join("");
+  const vrais = pts.filter(q => q.vrai), suite = pts.filter(q => !q.vrai), fin = pts[pts.length - 1];
+  let s = ""; for (let v = c.bas; v <= top; v += pas) s += `<path d="M0 ${Y(v)}H${L}" stroke="#1a0d05" stroke-opacity=".2" stroke-width="1"/><text x="0" y="${Y(v) - 5}">${v}${v + pas > top ? " " + c.u : ""}</text>`;
+  s += `<path d="${chemin([...vrais.slice(-1), ...suite])}" fill="none" stroke="#1a0d05" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/><path d="${chemin(vrais)}" fill="none" stroke="#1a0d05" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += vrais.map(q => `<circle cx="${X(q)}" cy="${Y(q.y)}" r="5.5" fill="#1a0d05"/>`).join("") + suite.filter((q, i) => q.enc || (!vrais.length && !i)).map(q => `<circle cx="${X(q)}" cy="${Y(q.y)}" r="6.5" fill="${JAUNE}" stroke="#1a0d05" stroke-width="3.5"/>`).join("");
+  s += `<text x="${X(pts[0])}" y="${H - 5}">${jourCourt(pts[0].l)}</text>${pts.length > 1 ? `<text x="${L}" y="${H - 5}" text-anchor="end">${jourCourt(fin.l)}</text>` : ""}<g class="vise"></g>`;
+  z.innerHTML = `<svg viewBox="0 0 ${L} ${H}">${s}</svg>`;
+  const base = vrais.length ? "Trait plein : fait. Pointillé : la suite, si tu tiens le rythme." : "En pointillé, ce qui t'attend si tu tiens le rythme."; lu.textContent = base;
+  let n = -1;
+  const voir = j => { n = Math.min(pts.length - 1, Math.max(0, j)); const q = pts[n]; lu.textContent = `Semaine du ${jourCourt(q.l)} : ${q.y} ${c.u}, ${q.etat}.`; $(".vise", z).innerHTML = `<path d="M${X(q)} ${h - 6}V${H - b}" stroke="#1a0d05" stroke-width="1.5"/><circle cx="${X(q)}" cy="${Y(q.y)}" r="8" fill="${q.vrai ? "#1a0d05" : "#fff"}" stroke="#1a0d05" stroke-width="3.5"/>`; };
+  const pres = ev => { const x = ev.clientX - z.getBoundingClientRect().left; voir(pts.reduce((m, q, j) => Math.abs(X(q) - x) < Math.abs(X(pts[m]) - x) ? j : m, 0)); };
+  z.onpointerdown = pres; z.onpointermove = pres;
+  z.onpointerleave = ev => { if (ev.pointerType === "mouse") { n = -1; lu.textContent = base; $(".vise", z).innerHTML = ""; } };
+  z.onkeydown = ev => { if (/^Arrow(Left|Right)$/.test(ev.key)) { ev.preventDefault(); voir(n + (ev.key === "ArrowRight" ? 1 : -1)); } };
+}
+
+/* ---------- Réglages ---------- */
+let inv = [], lieu = "Placard";
+VUES.reglages = () => {
+  teinte("#ffffff");
+  const p = { plats: 4, portions: 2, budget: "", equip: [], equipAutre: "", eviter: [], eviterAutre: "", gouts: "", enseigne: "", ville: "", adresse: "", ...(M.profil || {}) }; p.plats = Math.min(6, Math.max(2, p.plats));
+  const neuf = !M.profil || !M.profil.equip.length || !M.profil.enseigne;
+  inv = (M.stock && M.stock.items) || [];
+  const puces = (id, l, s) => `<div class="puces" id="${id}">${l.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<button type="button" data-v="${esc(v)}" aria-pressed="${s.includes(v)}">${esc(t)}</button>`; }).join("")}</div>`;
+  const pas = (id, t, v) => `<div><div class="lab">${t}</div><div class="pas" id="${id}"><button type="button" aria-label="${t}, un de moins">−</button><b>${v}</b><button type="button" aria-label="${t}, un de plus">+</button></div></div>`;
+  const ios = /iPhone|iPad/.test(navigator.userAgent), pose = matchMedia("(display-mode:standalone)").matches || navigator.standalone;
+  const e = ecran(`<div class="haut"><h1 class="gros" style="flex:1">${neuf ? "D'abord, toi" : "Réglages"}</h1>${neuf ? "" : rond("croix", "Fermer", "x")}</div><div class="defile regl" style="margin-top:16px">
+    ${!neuf && M.menu && !nouveau() ? `<button class="btn clair ch" style="background:#f0ece6">Changer mes plats</button>` : ""}${neuf ? "" : `<button class="btn clair co" style="background:#f0ece6">Proposer ${p.plats + 4} autres plats</button><button class="btn clair jr" style="background:#f0ece6">Mes jours et mes rappels</button>`}
+    <div class="duo">${pas("plats", "Dîners par semaine", p.plats)}${pas("portions", "Portions par plat", p.portions)}</div>
+    <div class="lab">Dans ma cuisine</div>${puces("equip", EQUIP, p.equip)}<label for="equipAutre">Autre appareil</label><input class="champ" id="equipAutre" value="${esc(p.equipAutre)}">
+    <div class="lab">Jamais dans mon assiette</div>${puces("eviter", EVITER, p.eviter)}<label for="eviterAutre">Autre chose à éviter</label><textarea class="champ" id="eviterAutre" rows="3">${esc(p.eviterAutre)}</textarea>
+    <label for="gouts">Ce que j'aime</label><textarea class="champ" id="gouts" rows="4" maxlength="500">${esc(p.gouts)}</textarea>
+    <label for="enseigne">Mon magasin</label><select class="champ" id="enseigne"><option value="">Choisir</option>${ENSEIGNES.map(x => `<option ${x === p.enseigne ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <label for="ville">Ville</label><input class="champ" id="ville" value="${esc(p.ville)}" autocomplete="address-level2"><label for="adresse">Rue du magasin, s'il y en a plusieurs</label><input class="champ" id="adresse" value="${esc(p.adresse)}">
+    <label for="budget">Budget de la semaine, en euros</label><input class="champ" id="budget" inputmode="numeric" value="${esc(p.budget)}" placeholder="Sans limite">
+    ${neuf ? `<button class="btn va">Proposer mes plats</button>` : `<h2>Déjà chez moi</h2><p class="note" style="margin:0 0 10px">Ce que tu notes ici sera utilisé en premier dans les prochains plats.</p>${puces("lieux", LIEUX, [lieu])}
+    <form id="ajout" style="display:flex;gap:8px;margin-top:12px"><label class="vh" for="nomAjout">Produit</label><input class="champ" id="nomAjout" placeholder="Riz, thon…" enterkeyhint="done"><button class="btn" style="flex:0 0 96px;margin:0;height:50px">Ajouter</button></form>
+    <label class="btn clair" style="background:#f0ece6;margin-top:10px">Scanner un code-barres<input type="file" id="scan" accept="image/*" capture="environment" class="vh"></label><p class="note" id="scanEtat" role="status"></p><div id="stock"></div>
+    ${pose ? "" : `<h2>Sur l'écran d'accueil</h2><p class="note" style="margin:0">${ios ? "Dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». L'appli s'ouvrira directement, sans rien te demander." : "Dans le menu du navigateur : « Ajouter à l'écran d'accueil ». L'appli s'ouvrira directement, sans rien te demander."}</p>`}`}
+    <div style="height:24px"></div></div>`);
+  app.append(e); ajuste($("h1", e), 60, 1, 34); if ($(".x", e)) { $(".x", e).style.background = "#f0ece6"; $(".x", e).onclick = retour; }
+  let t;
+  const envoyer = async () => { clearTimeout(t); t = null; try { await api("doc/profil", "PUT", p); M.profil = { ...p }; garderM(); return true; } catch (x) { dire("Pas enregistré : pas de réseau."); return false; } };
+  const change = () => { clearTimeout(t); t = setTimeout(envoyer, 600); };
+  quitter = () => { if (t) envoyer(); quitter = () => {}; };
+  const compteur = (id, a, b) => { const z = $("#" + id), [m, pl] = $$("button", z), maj = d => { p[id] = Math.min(b, Math.max(a, p[id] + d)); $("b", z).textContent = p[id]; if (id === "plats" && $(".co", e)) $(".co", e).textContent = `Proposer ${p.plats + 4} autres plats`; change(); }; m.onclick = () => maj(-1); pl.onclick = () => maj(1); };
+  compteur("plats", 2, 6); compteur("portions", 1, 8);
+  const choisir = (id, k) => $$("#" + id + " button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); p[k] = on ? [...p[k], b.dataset.v] : p[k].filter(x => x !== b.dataset.v); change(); });
+  choisir("equip", "equip"); choisir("eviter", "eviter");
+  ["equipAutre", "eviterAutre", "gouts", "enseigne", "ville", "adresse", "budget"].forEach(k => $("#" + k).oninput = ev => { p[k] = k === "budget" ? ev.target.value.replace(/\D/g, "") : ev.target.value; change(); });
+  if ($(".ch", e)) $(".ch", e).onclick = () => { const c = choix(); lsSet("courses-choix", c); aller("recap", {}, true); };
+  if ($(".jr", e)) $(".jr", e).onclick = () => aller("jours");
+  if ($(".co", e)) $(".co", e).onclick = async () => { if (await envoyer()) composer(); };
+  if (neuf) $(".va", e).onclick = async () => {
+    const manque = !p.equip.length ? "Coche au moins un appareil." : !p.enseigne ? "Choisis ton magasin." : !p.ville.trim() ? "Indique la ville du magasin." : "";
+    if (manque) { const ou = /appareil/.test(manque) ? $("[data-equip], [data-g=equip]", e) || $$(".lab", e).find(l => /cuisine/.test(l.textContent)) : null; if (ou) ou.scrollIntoView({ block: "center" }); return dire(manque); } if (await envoyer()) composer();
+  }; else brancherStock();
+};
+function brancherStock() {
+  const rendre = () => {
+    $("#stock").innerHTML = inv.map((x, i) => `<div class="ligne"><span>${esc(x.nom || "Code " + x.ean)}${x.qte > 1 ? ` × ${x.qte}` : ""} <small>${esc(x.lieu)}</small></span><button data-i="${i}" aria-label="Retirer ${esc(x.nom || x.ean)}">Retirer</button></div>`).join("");
+    $$("#stock button").forEach(b => b.onclick = () => { const x = inv[+b.dataset.i]; if (x.qte > 1) x.qte--; else inv.splice(+b.dataset.i, 1); sauver(); });
+  };
+  const sauver = () => { rendre(); M.stock = { items: inv }; garderM(); api("doc/stock", "PUT", { items: inv }).catch(() => dire("Pas enregistré : pas de réseau.")); };
+  const etat = t => { const z = $("#scanEtat"); if (z) z.textContent = t; };
+  $$("#lieux button").forEach(b => b.onclick = () => { lieu = b.dataset.v; $$("#lieux button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  $("#ajout").onsubmit = ev => { ev.preventDefault(); const c = $("#nomAjout"), nom = c.value.trim().slice(0, 80); if (!nom) return; const d = inv.find(x => !x.ean && slug(x.nom) === slug(nom) && x.lieu === lieu); if (d) d.qte++; else inv.unshift({ ean: "", nom, marque: "", lieu, qte: 1 }); c.value = ""; etat(`Ajouté : ${nom}.`); sauver(); };
+  $("#scan").onchange = async ev => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return; etat("Lecture du code…");
+    const ean = await lireCode(f).catch(() => null);
+    if (!ean || !/^\d{8,14}$/.test(ean)) return etat("Code illisible. Rapproche-toi, bien à plat, ou écris le nom.");
+    const d = inv.find(x => x.ean === ean && x.lieu === lieu); if (d) { d.qte++; etat(`${d.nom || ean} : ${d.qte}.`); return $("#stock") && sauver(); }
+    etat("Je cherche le produit…"); const q = await nomProduit(ean);
+    if (!q.nom) return etat("Produit inconnu : écris son nom."); inv.unshift({ ean, nom: q.nom, marque: q.marque, lieu, qte: 1 }); etat(`Ajouté : ${q.nom}.`); if ($("#stock")) sauver();
+  };
+  rendre();
+}
+async function lireCode(file) {
+  if ("BarcodeDetector" in window) { try { const r = await new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] }).detect(await createImageBitmap(file)); if (r.length) return r[0].rawValue; } catch (e) {} }
+  if (!window.ZXing) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"; s.onload = ok; s.onerror = ko; document.head.append(s); });
+  const u = URL.createObjectURL(file);
+  try { return (await new ZXing.BrowserMultiFormatReader(new Map([[ZXing.DecodeHintType.TRY_HARDER, true]])).decodeFromImageUrl(u)).getText(); } catch (e) { return null; } finally { URL.revokeObjectURL(u); }
+}
+async function nomProduit(ean) {
+  try { const j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${ean}.json?fields=product_name_fr,product_name,brands`)).json(); if (j.status === 1) return { nom: (j.product.product_name_fr || j.product.product_name || "").slice(0, 80), marque: (j.product.brands || "").split(",")[0].trim() }; } catch (e) {}
+  return { nom: "", marque: "" };
+}
+
+/* ---------- Démarrage ---------- */
+const montrerAccueil = () => {
+  const q = new URLSearchParams(location.search).get("v");
+  if (q) { const ok = ["bouger", "choix", "progres"].includes(q) && !["entree", "reglages"].includes(accueil()) && valide({ v: q }); history.replaceState(ok ? { v: q } : null, "", "/" + location.hash); }
+  const n = history.state && VUES[history.state.v] && valide(history.state) && history.state.v !== "entree" && history.state.v !== "attente" ? history.state : { v: accueil() };
+  history.replaceState(n, ""); montrer(n);
+};
+(async () => {
+  const m = location.hash.match(/^#c=(.+)$/); code = m ? decodeURIComponent(m[1]) : lsGet("courses-code") || "";
+  const cache = lsGet("courses-moi");
+  if (cache && code) { M = cache; M.suivi = lsGet("courses-retard") || M.suivi; M.sport = lsGet("courses-retard-sport") || M.sport; try { await document.fonts.load("900 60px Titre"); montrerAccueil(); } catch (e) { M = null; } }
+  try {
+    const avant = JSON.stringify([M && M.menu && M.menu.id, M && M.semaine && M.semaine.id, M && M.compose && M.compose.etat, M && M.suivi, M && M.sport || null]);
+    await charger(); await document.fonts.load("900 60px Titre");
+    if (!vue.v || avant !== JSON.stringify([M.menu && M.menu.id, M.semaine && M.semaine.id, M.compose.etat, M.suivi, M.sport || null]) && !OCCUPE.includes(vue.v)) montrerAccueil();
+  } catch (x) {
+    if (x.statut === 401) { M = null; code = ""; localStorage.removeItem("courses-code"); localStorage.removeItem("courses-moi"); history.replaceState({ v: "entree" }, "", "/"); montrer({ v: "entree" }); }
+    else if (!vue.v) { history.replaceState({ v: "entree" }, ""); montrer({ v: "entree" }); dire("Pas de réseau. Réessaie dans un instant.", 6000); }
+  }
+  if ("serviceWorker" in navigator) {
+    // Une notification touchée ouvre la bonne page, sauf en pleine recette ou en pleine séance.
+    navigator.serviceWorker.onmessage = async ev => { const v = ev.data && ev.data.aller; if (!M || !["bouger", "choix"].includes(v) || OCCUPE.includes(vue.v)) return; try { await charger(); } catch (x) {} if (valide({ v })) aller(v, {}, true); };
+    navigator.serviceWorker.register("/sw.js").then(() => { if (M && M.sport && (M.sport.rappels || M.sport.menus)) brancherRappels(false); }).catch(() => {});
+  }
+})();
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible") return;
+  if (["cuisine", "seance"].includes(vue.v)) return allume();
+  if (M && vue.v === "panier") { try { await charger(); } catch (e) { return; } if (M.panier && vue.v === "panier") aller("panier", {}, true); return; }
+  if (!M || ["reglages", "attente", "panier", "entree", "jours", "bravo"].includes(vue.v)) return;
+  const a = [M.menu && M.menu.id, M.semaine && M.semaine.id].join(); try { await charger(); if (a !== [M.menu && M.menu.id, M.semaine && M.semaine.id].join() && !["bouger", "progres"].includes(vue.v)) aller(accueil(), {}, true); else if (["bouger", "progres"].includes(vue.v)) montrer(vue); } catch (e) {}
+});
+addEventListener("online", () => { envoyerSuivi(); envoyerSport(); });
+let tR; addEventListener("resize", () => { clearTimeout(tR); tR = setTimeout(() => { if (["choix", "recap", "semaine", "plat", "fin", "bouger", "progres"].includes(vue.v)) montrer(vue); }, 200); });
+</script>
+</body>
+</html>

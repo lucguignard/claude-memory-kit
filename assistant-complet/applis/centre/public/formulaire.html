@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulaire · Jarvis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fond: #f2eee6; --surface: #fbf9f5; --creux: #ebe6dc; --encre: #2d2a25; --gris: #5f594f; --filet: #e0d9cc; --filet-fort: #cbc2b2;
+  --bleu: #3f5d78; --bleu-doux: #e3e8ea; --laiton-doux: #f1e8d6; --brique: #9e543f;
+  --serif: 'Source Serif 4', Georgia, serif; --sans: 'Public Sans', system-ui, sans-serif; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --fond: #1c1b18; --surface: #24231f; --creux: #2c2a26; --encre: #e9e3d7; --gris: #b3ab9e; --filet: #36332d; --filet-fort: #4a463e;
+  --bleu: #8fb0cc; --bleu-doux: #2a333b; --laiton-doux: #34302a; --brique: #d48b74; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 400 15px/1.5 var(--sans); }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 120px; }
+a { color: var(--bleu); }
+h1 { font: 600 24px/1.25 var(--serif); margin: 8px 0 6px; }
+h2 { font: 600 18px/1.3 var(--serif); margin: 0 0 10px; }
+.intro { color: var(--gris); margin: 0 0 18px; }
+section { background: var(--surface); border: 1px solid var(--filet); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.champ { margin: 12px 0; }
+.champ > label, .champ > .lab { display: block; font-weight: 500; margin-bottom: 4px; }
+.aide { color: var(--gris); font-size: 13px; margin: -2px 0 6px; }
+input[type=text], input[type=number], textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); border: 1px solid var(--filet-fort); border-radius: 7px; padding: 8px 10px; min-height: 40px; }
+input[type=number] { width: 80px; text-align: right; }
+textarea { min-height: 70px; resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid var(--bleu); outline-offset: 1px; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.options label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--filet-fort); border-radius: 8px; padding: 8px 12px; min-height: 40px; cursor: pointer; background: var(--fond); }
+.options label:has(input:checked) { border-color: var(--bleu); background: var(--bleu-doux); }
+.options input { width: 18px; height: 18px; margin: 0; accent-color: var(--bleu); }
+.tab { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tab th { text-align: left; font-weight: 500; color: var(--gris); border-bottom: 1px solid var(--filet-fort); padding: 6px; }
+.tab td { border-bottom: 1px solid var(--filet); padding: 6px; vertical-align: top; }
+.tab td.fixe { padding-top: 14px; }
+.tab tr.saute td { opacity: .45; } .tab tr.saute td:first-child { opacity: 1; }
+.tab .pause td { background: var(--creux); }
+.tab input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--bleu); margin-top: 10px; }
+.total { margin-top: 8px; font-weight: 500; }
+.total.trop { color: var(--brique); }
+.barre { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--filet-fort); padding: 10px 16px; }
+.barre .in { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+button { font: 500 15px var(--sans); border-radius: 8px; padding: 10px 18px; min-height: 44px; border: 1px solid var(--bleu); background: var(--bleu); color: #fbf9f5; cursor: pointer; }
+button:disabled { opacity: .5; }
+.etat { color: var(--gris); font-size: 14px; }
+.prev { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.prev input { width: 18px; height: 18px; accent-color: var(--bleu); }
+/* Téléphone : le tableau devient une liste de cartes */
+@media (max-width: 720px) {
+  .tab thead { display: none; }
+  .tab, .tab tbody, .tab tr, .tab td { display: block; width: 100%; }
+  .tab tr { border: 1px solid var(--filet); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+  .tab td { border: 0; padding: 3px 0; }
+  .tab td.fixe { padding-top: 3px; }
+  .tab td[data-t]::before { content: attr(data-t); display: block; font-size: 12px; color: var(--gris); }
+  .tab td.coche { display: flex; gap: 8px; align-items: center; } .tab td.coche input { margin: 0; }
+  .tab td.coche::after { content: 'garder ce sujet'; font-size: 13px; color: var(--gris); }
+  .tab td.fixe { display: inline; } .tab td.fixe::before { display: none; }
+  .tab td.fixe:nth-child(3) { font-weight: 600; } .tab td.fixe:nth-child(2)::after { content: ' · '; }
+  .tab td.fixe:nth-child(4) { display: block; color: var(--gris); font-size: 13px; } .tab td.fixe:nth-child(4)::before { content: 'proposé : '; display: inline; font-size: 13px; }
+  .tab td.fixe:nth-child(4)::after { content: ' min'; }
+  .barre { padding: 8px 12px; } .etat { font-size: 13px; width: 100%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← Centre de contrôle</a>
+  <h1 id="titre">Chargement…</h1>
+  <p class="intro" id="intro"></p>
+  <form id="form"></form>
+</main>
+<div class="barre"><div class="in">
+  <button id="ok" type="button" disabled>Enregistrer</button>
+  <label class="prev"><input type="checkbox" id="prevenir" checked> Prévenir Jarvis pour qu'il enchaîne</label>
+  <span class="etat" id="etat"></span>
+</div></div>
+<script>
+const P = new URLSearchParams(location.search);
+const Q = { portee: P.get('portee') || 'pro', id: P.get('id'), f: P.get('f') };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let DEF, modifie = false;
+
+function champHtml(c, v) {
+  const id = esc(c.id), aide = c.aide ? `<p class="aide">${esc(c.aide)}</p>` : '';
+  if (c.type === 'tableau') return tableauHtml(c, v || []);
+  if (c.type === 'choix' || c.type === 'cases') {
+    const t = c.type === 'choix' ? 'radio' : 'checkbox', vals = [].concat(v ?? []);
+    return `<div class="champ"><span class="lab">${esc(c.label)}</span>${aide}<div class="options">${c.options.map(o =>
+      `<label><input type="${t}" name="${id}" value="${esc(o)}" ${vals.includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div></div>`;
+  }
+  const tag = c.type === 'long' ? `<textarea name="${id}" placeholder="${esc(c.exemple || '')}">${esc(v || '')}</textarea>`
+    : `<input type="${c.type === 'nombre' ? 'number' : 'text'}" name="${id}" value="${esc(v ?? '')}" placeholder="${esc(c.exemple || '')}">`;
+  return `<div class="champ"><label>${esc(c.label)}</label>${aide}${tag}</div>`;
+}
+function tableauHtml(c, v) {
+  const head = c.colonnes.map(k => `<th>${esc(k.titre)}</th>`).join('');
+  const rows = c.lignes.map((l, i) => {
+    const r = v[i] || {};
+    const tds = c.colonnes.map(k => {
+      const n = `${esc(c.id)}.${i}.${esc(k.id)}`;
+      if (!k.saisie) return `<td class="fixe" data-t="${esc(k.titre)}">${esc(l[k.id])}</td>`;
+      if (k.type === 'garder') return `<td class="coche"><input type="checkbox" name="${n}" ${r[k.id] === false ? '' : 'checked'} aria-label="Garder ${esc(l.sujet)}"></td>`;
+      const def = r[k.id] ?? (k.defaut ? l[k.defaut] : '');
+      if (k.type === 'nombre') return `<td data-t="${esc(k.titre)}"><input type="number" min="0" step="5" name="${n}" value="${esc(def)}"></td>`;
+      return `<td data-t="${esc(k.titre)}"><input type="text" name="${n}" value="${esc(def)}" placeholder="${esc(l['aide_' + k.id] || '')}"></td>`;
+    }).join('');
+    return `<tr class="${l.pause ? 'pause' : ''}" data-l="${i}">${tds}</tr>`;
+  }).join('');
+  return `<div class="champ"><table class="tab" data-tab="${esc(c.id)}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+    ${c.total ? `<div class="total" data-total="${esc(c.id)}"></div>` : ''}</div>`;
+}
+function lire() {
+  const r = {}, f = $('#form');
+  for (const s of DEF.sections) for (const c of s.champs) {
+    if (c.type === 'tableau') r[c.id] = c.lignes.map((l, i) => Object.fromEntries(c.colonnes.filter(k => k.saisie).map(k => {
+      const e = f.elements[`${c.id}.${i}.${k.id}`];
+      return [k.id, k.type === 'garder' ? e.checked : k.type === 'nombre' ? (e.value === '' ? '' : Number(e.value)) : e.value];
+    })));
+    else if (c.type === 'choix') r[c.id] = (f.querySelector(`input[name="${c.id}"]:checked`) || {}).value || '';
+    else if (c.type === 'cases') r[c.id] = [...f.querySelectorAll(`input[name="${c.id}"]:checked`)].map(e => e.value);
+    else r[c.id] = f.elements[c.id].value;
+  }
+  return r;
+}
+function totaux() {
+  const r = lire();
+  for (const s of DEF.sections) for (const c of s.champs) if (c.type === 'tableau') {
+    document.querySelectorAll(`[data-tab="${c.id}"] tr[data-l]`).forEach(tr => tr.classList.toggle('saute', r[c.id][tr.dataset.l].garder === false));
+    if (!c.total) continue;
+    const t = r[c.id].reduce((a, l) => a + (l.garder === false ? 0 : Number(l[c.total]) || 0), 0);
+    const el = document.querySelector(`[data-total="${c.id}"]`);
+    el.textContent = `Total : ${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}` + (c.cible ? ` (créneau prévu : ${c.cible})` : '');
+    el.classList.toggle('trop', c.max && t > c.max);
+  }
+}
+async function charger() {
+  const r = await fetch(`api/formulaire?portee=${encodeURIComponent(Q.portee)}&id=${encodeURIComponent(Q.id)}&f=${encodeURIComponent(Q.f)}`);
+  const j = await r.json();
+  if (!r.ok) { $('#titre').textContent = j.message || 'Formulaire introuvable.'; return; }
+  DEF = j.def; const v = j.reponses || {};
+  document.title = `${DEF.titre} · Jarvis`;
+  $('#titre').textContent = DEF.titre; $('#intro').textContent = DEF.intro || '';
+  $('#form').innerHTML = DEF.sections.map(s => `<section><h2>${esc(s.titre)}</h2>${s.aide ? `<p class="aide">${esc(s.aide)}</p>` : ''}${s.champs.map(c => champHtml(c, v[c.id])).join('')}</section>`).join('');
+  if (j.quand) $('#etat').textContent = `Déjà enregistré le ${j.quand.replace(' ', ' à ')} : tu peux corriger et réenregistrer.`;
+  $('#ok').disabled = false; totaux();
+  $('#form').addEventListener('input', () => { modifie = true; totaux(); });
+}
+$('#ok').onclick = async () => {
+  $('#ok').disabled = true; $('#etat').textContent = 'Enregistrement…';
+  try {
+    const r = await fetch('api/formulaire', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({}, Q, { reponses: lire(), prevenir: $('#prevenir').checked })) });
+    const j = await r.json(); $('#etat').textContent = j.message || (r.ok ? 'Enregistré.' : 'Échec.'); if (r.ok) modifie = false;
+  } catch { $('#etat').textContent = 'Pas de réponse du serveur : réessaie.'; }
+  $('#ok').disabled = false;
+};
+addEventListener('beforeunload', e => { if (modifie) e.preventDefault(); });
+charger();
+</script>
+</body>
+</html>

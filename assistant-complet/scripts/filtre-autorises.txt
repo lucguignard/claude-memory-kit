@@ -1,0 +1,3 @@
+# Exceptions au filtre : texte autorisé même s'il ressemble à une info sensible (une par ligne).
+# Uniquement des coordonnées GÉNÉRIQUES et publiques (standard, SAV), jamais une personne.
+# Exemple : contact@exemple.fr

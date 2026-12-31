@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Veille">
+<meta name="theme-color" content="#E9EDF1">
+<title>Veille du matin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --cadran: #E9EDF1;      /* fond, cadran argenté */
+    --papier: #F8FAFB;      /* surface des idées */
+    --encre: #18222E;       /* texte */
+    --gris: #5C6875;        /* texte secondaire */
+    --filet: #CDD5DD;       /* séparations */
+    --bleui: #2B4C8C;       /* acier bleui : action principale */
+    --laiton: #9C7A35;      /* guichet de date */
+    --ok: #2F6B4F;
+    --alerte: #9A4B1E;
+    --sur-bleui: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --cadran: #10161D; --papier: #18212B; --encre: #E6EBF0; --gris: #9AA6B2;
+      --filet: #2A3642; --bleui: #7FA2E6; --laiton: #C9A45C; --ok: #7CC4A0; --alerte: #E3A07A; --sur-bleui: #0E1620;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--cadran); color: var(--encre);
+    font: 17px/1.5 "Source Sans 3", -apple-system, system-ui, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 560px; margin: 0 auto; }
+
+  /* En-tête : la date dans un guichet de montre */
+  header { display: flex; align-items: center; gap: 16px; margin: 8px 0 6px; }
+  .guichet {
+    flex: none; width: 64px; height: 56px; display: grid; place-items: center;
+    background: var(--papier); border: 3px solid var(--laiton); border-radius: 6px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.18);
+    font: 700 34px/1 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums;
+  }
+  h1 { font: 700 26px/1.15 "Bricolage Grotesque", sans-serif; margin: 0; letter-spacing: -.01em; }
+  .journee { color: var(--gris); font-size: 15px; margin: 2px 0 0; }
+  nav { margin: 14px 0 22px; }
+  nav select {
+    font: inherit; font-size: 15px; color: var(--gris); background: transparent;
+    border: 1px solid var(--filet); border-radius: 8px; padding: 6px 10px;
+  }
+
+  h2 { font: 700 19px/1.2 "Bricolage Grotesque", sans-serif; margin: 30px 0 10px; color: var(--gris); }
+
+  /* Une idée */
+  article {
+    background: var(--papier); border-radius: 14px; padding: 18px 18px 16px;
+    margin: 0 0 14px; border: 1px solid var(--filet);
+  }
+  .tete { display: flex; gap: 12px; align-items: baseline; }
+  .rang { flex: none; font: 700 22px/1 "Bricolage Grotesque", sans-serif; color: var(--laiton); font-variant-numeric: tabular-nums; }
+  h3 { font: 700 20px/1.25 "Bricolage Grotesque", sans-serif; margin: 0; }
+  .type { color: var(--gris); font-size: 14px; margin: 4px 0 0; }
+  .hier { margin: 12px 0 6px; }
+  .hier b, .gain b { font-weight: 600; }
+  .gain { margin: 0 0 10px; }
+  .effort { font-size: 14px; color: var(--gris); }
+
+  details { margin: 6px 0 14px; font-size: 15px; }
+  summary { color: var(--bleui); cursor: pointer; padding: 6px 0; }
+  details p { margin: 8px 0; }
+  details a { color: var(--bleui); word-break: break-word; }
+
+  .actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  button {
+    font: 600 17px/1 "Source Sans 3", sans-serif; border-radius: 12px; min-height: 50px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .installer { background: var(--bleui); color: var(--sur-bleui); border: 0; }
+  .passer { background: transparent; color: var(--encre); border: 1px solid var(--filet); }
+  button:disabled { opacity: .5; }
+  button:focus-visible { outline: 3px solid var(--laiton); outline-offset: 2px; }
+
+  .etat { border-radius: 10px; padding: 12px 14px; font-size: 16px; background: var(--cadran); }
+  .etat.installe { color: var(--ok); }
+  .etat.besoin, .etat.echec { color: var(--alerte); }
+  .etat.en_cours::before {
+    content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; vertical-align: -1px;
+    border: 2px solid var(--bleui); border-right-color: transparent; border-radius: 50%;
+    animation: tourne 1s linear infinite;
+  }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .etat.en_cours::before { animation: none; } }
+  article.decide .tete, article.decide .hier, article.decide .gain { opacity: .6; }
+
+  .vide { color: var(--gris); text-align: center; margin: 60px 0; }
+
+  /* Audit de la nuit : ce que Claude a appris et déjà écrit */
+  .audit {
+    background: var(--papier); border: 1px solid var(--filet); border-left: 4px solid var(--laiton);
+    border-radius: 14px; padding: 16px 18px 6px; margin: 0 0 22px;
+  }
+  .audit .etiquette { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--laiton); margin: 0; }
+  .audit .resume { font: 600 18px/1.35 "Source Sans 3", sans-serif; margin: 6px 0 4px; }
+  .audit h4 { font: 700 15px/1.3 "Bricolage Grotesque", sans-serif; margin: 14px 0 4px; color: var(--gris); }
+  .audit ul { margin: 0; padding-left: 20px; }
+  .audit li { margin: 4px 0; }
+  .audit code { font-size: 14px; background: var(--cadran); padding: 1px 4px; border-radius: 4px; word-break: break-word; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="guichet" id="jour">–</div>
+    <div>
+      <h1 id="titre">Veille du matin</h1>
+      <p class="journee" id="journee"></p>
+    </div>
+  </header>
+  <nav><select id="dates" aria-label="Choisir une autre veille"></select> <a href="/appart" style="margin-left:12px;font-size:15px;color:var(--bleui)">Veille appart →</a></nav>
+  <div id="contenu"></div>
+</main>
+<script>
+const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const $ = id => document.getElementById(id);
+const echapper = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let actuelle = null, minuteur = null;
+
+// Appel au serveur avec délai max : sans réponse en 10 s, on affiche un message au lieu d'une page vide.
+async function lire(url) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    if (r.status === 403) throw new Error('Accès refusé : rouvre la page depuis la notification du matin.');
+    if (!r.ok) throw new Error('Le serveur a répondu ' + r.status + '.');
+    return await r.json();
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'Le serveur ne répond pas (Tailscale est-il connecté sur le téléphone ?).' : e.message);
+  } finally { clearTimeout(t); }
+}
+function panne(e) {
+  $('contenu').innerHTML = `<p class="vide">${echapper(e.message)}</p><p><button class="installer" onclick="location.reload()">Réessayer</button></p>`;
+}
+
+const libelles = {
+  passe: 'Passée. Elle ne te sera plus proposée.',
+  en_cours: 'Installation en cours sur le serveur…',
+  installe: 'Installée.',
+  besoin: 'Besoin de toi.',
+  echec: 'Installation impossible.',
+};
+
+function carte(e, portee) {
+  const etat = e.etat || {};
+  const statut = etat.statut;
+  const detail = etat.message ? ' ' + echapper(etat.message) : '';
+  const bas = statut
+    ? `<div class="etat ${statut}" role="status">${libelles[statut] || ''}${detail}</div>`
+    : `<div class="actions">
+         ${e.installable === false
+           ? `<button class="installer" disabled title="Demande une action de ta part">À faire toi-même</button>`
+           : `<button class="installer" data-action="installer">Installer</button>`}
+         <button class="passer" data-action="passer">Passer</button>
+       </div>`;
+  return `<article class="${statut ? 'decide' : ''}" data-portee="${portee}" data-n="${e.n}">
+    <div class="tete"><span class="rang">${e.n}</span><div><h3>${echapper(e.titre)}</h3><p class="type">${echapper(e.type)}</p></div></div>
+    <p class="hier"><b>Hier :</b> ${echapper(e.hier)}</p>
+    <p class="gain"><b>Ce que ça change :</b> ${echapper(e.gain)}</p>
+    <details><summary>Détails · ${echapper(e.effort)}</summary>
+      <p><b>Installation :</b> ${echapper(e.installation)}</p>
+      <p><b>Confiance :</b> ${echapper(e.confiance)}</p>
+      ${e.source ? `<p><b>Source :</b> ${/^https?:/.test(e.source) ? `<a href="${echapper(e.source)}" target="_blank" rel="noopener">${echapper(e.source)}</a>` : echapper(e.source)}</p>` : ''}
+    </details>
+    ${bas}
+  </article>`;
+}
+
+// Markdown minimal des rapports d'audit : gras et code, après échappement.
+const md = s => echapper(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+
+function blocAudit(a, plusieurs) {
+  const sections = a.sections.map(s =>
+    `<h4>${echapper(s.titre)}</h4><ul>${s.puces.map(p => `<li>${md(p)}</li>`).join('')}</ul>`).join('');
+  return `<section class="audit">
+    <p class="etiquette">Audit de la nuit${plusieurs ? ' · ' + (a.portee === 'pro' ? 'Travail' : 'Perso') : ''}</p>
+    <p class="resume">${md(a.resume || 'Rapport sans résumé.')}</p>
+    ${sections ? `<details><summary>Ce que j'ai appris et déjà noté</summary>${sections}</details>` : ''}
+  </section>`;
+}
+
+async function charger(date) {
+  let v;
+  try { v = await lire('/api/veille' + (date ? '?date=' + encodeURIComponent(date) : '')); } catch (e) { return panne(e); }
+  actuelle = v;
+  if (!v) { $('contenu').innerHTML = '<p class="vide">Pas encore de veille. La prochaine arrive demain à 7 h.</p>'; return; }
+  const d = new Date(v.date.slice(0, 10) + 'T12:00:00');
+  $('jour').textContent = d.getDate();
+  $('titre').textContent = 'Veille du ' + jours[d.getDay()];
+  $('journee').textContent = v.journee ? 'Journée analysée : ' + v.journee : '';
+  const noms = { pro: 'Travail', perso: 'Perso' };
+  const plusieurs = v.groupes.length > 1;
+  const audits = (v.audits || []).map(a => blocAudit(a, v.audits.length > 1)).join('');
+  $('contenu').innerHTML = audits + (v.groupes.map(g =>
+    (plusieurs ? `<h2>${noms[g.portee]}</h2>` : '') + g.elements.map(e => carte(e, g.portee)).join('')
+  ).join('') || '<p class="vide">Rien de solide trouvé ce jour-là.</p>');
+  clearTimeout(minuteur);
+  if (v.groupes.some(g => g.elements.some(e => e.etat && e.etat.statut === 'en_cours'))) {
+    minuteur = setTimeout(() => charger(v.date), 5000);
+  }
+}
+
+$('contenu').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-action]');
+  if (!b) return;
+  const a = b.closest('article');
+  a.querySelectorAll('button').forEach(x => x.disabled = true);
+  const r = await fetch('/api/decision', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date: actuelle.date, portee: a.dataset.portee, n: Number(a.dataset.n), action: b.dataset.action }),
+  });
+  if (!r.ok) {
+    const m = (await r.json().catch(() => ({}))).message || 'Le serveur ne répond pas.';
+    alert(m + ' Réessaie dans un instant.');
+  }
+  charger(actuelle.date);
+});
+
+$('dates').addEventListener('change', e => charger(e.target.value));
+
+(async () => {
+  $('contenu').innerHTML = '<p class="vide">Chargement…</p>';
+  let dates;
+  try { dates = await lire('/api/dates'); } catch (e) { return panne(e); }
+  $('dates').innerHTML = dates.map(d => {
+    const x = new Date(d.slice(0, 10) + 'T12:00:00');
+    return `<option value="${d}">${jours[x.getDay()]} ${x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}${d.length > 10 ? ' (bis)' : ''}</option>`;
+  }).join('');
+  if (dates.length < 2) $('dates').hidden = true;
+  if (location.search) history.replaceState(null, '', '/');
+  charger(dates[0]);
+})();
+</script>
+</body>
+</html>

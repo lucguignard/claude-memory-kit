@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jarvis">
+<link rel="manifest" href="/manifest.json"><title>Jarvis vocal</title>
+<style>
+:root{--bg:#0b0f14;--fg:#e8eef5;--mut:#8796a8;--acc:#3fa7ff;--rec:#ff4d5e;--talk:#2fbf71;--card:#151c25}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:17px/1.45 -apple-system,system-ui,sans-serif}
+main{display:flex;flex-direction:column;height:100%;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+button.s,select{background:var(--card);color:var(--fg);border:1px solid #2a3542;border-radius:10px;padding:8px 10px;font-size:15px}
+#log{flex:1;overflow:auto;margin:14px 0;display:flex;flex-direction:column;gap:10px}
+.m{padding:10px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap}.me{align-self:flex-end;background:#1d3a5a}.ai{background:var(--card)}
+#etat{text-align:center;color:var(--mut);min-height:1.5em;margin-bottom:10px}
+#mic{width:100%;height:32vh;max-height:240px;border:0;border-radius:24px;background:var(--acc);color:#fff;font-size:28px;font-weight:600;transition:background .2s}
+#mic.rec{background:var(--rec)}#mic.wait{background:#2a3542}#mic.talk{background:var(--talk)}
+.opts{display:flex;justify-content:center;gap:14px;margin-top:12px;color:var(--mut);flex-wrap:wrap;align-items:center}
+label{display:flex;align-items:center;gap:6px}
+</style></head><body><main>
+<header><h1>Jarvis</h1><div><button class="s" id="stop">Stop</button> <button class="s" id="new">Nouvelle conv.</button></div></header>
+<div id="log"></div><div id="etat">Touche le bouton et parle.</div>
+<button id="mic">Parler</button>
+<div class="opts"><label><input type="checkbox" id="hf" checked> Micro toujours ouvert</label><label><input type="checkbox" id="casque"> Casque (je coupe Jarvis en parlant)</label>
+<label>Pause avant réponse <select id="sil"><option value="1.2">1,2 s</option><option value="1.8" selected>1,8 s</option><option value="2.5">2,5 s</option><option value="3.5">3,5 s</option></select></label>
+<select id="voix"><option value="fr-FR-RemyMultilingualNeural">Rémy</option><option value="fr-FR-VivienneMultilingualNeural">Vivienne</option><option value="fr-FR-HenriNeural">Henri</option><option value="fr-FR-DeniseNeural">Denise</option></select></div>
+<audio id="au" playsinline></audio>
+</main><script>
+const q=new URLSearchParams(location.search);
+try{if(q.get('k')){localStorage.setItem('k',q.get('k'));history.replaceState(0,'','/')}}catch(e){}
+let K='';try{K=localStorage.getItem('k')||''}catch(e){}
+if(!K)K=q.get('k')||'';
+const $=id=>document.getElementById(id),mic=$('mic'),etat=$('etat'),logEl=$('log'),hf=$('hf'),casque=$('casque'),sil=$('sil'),voix=$('voix'),au=$('au');
+const pref=(id,el,prop)=>{try{const v=localStorage.getItem(id);if(v!==null)el[prop]=prop==='checked'?v==='1':v}catch(e){}
+ el.onchange=()=>{try{localStorage.setItem(id,prop==='checked'?(el.checked?'1':'0'):el.value)}catch(e){}}};
+pref('hf2',hf,'checked');pref('casque',casque,'checked');pref('sil',sil,'value');pref('voix',voix,'value');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const H=()=>({'Content-Type':'application/json','X-Token':K});
+let rec=null,listening=false,unlocked=false,beep=null,ac=null,gen=0,speaking=false,working=false;
+const SILENT='/silence.mp3';
+function add(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;logEl.appendChild(d);logEl.scrollTop=1e9;return d}
+function ui(state,txt){mic.className=state;mic.textContent={rec:'Je t\'écoute…',wait:'Je réfléchis…',talk:'Je parle… (touche pour couper)','':'Parler'}[state];if(txt!==undefined)etat.textContent=txt}
+function tick(on){clearInterval(beep);beep=null;if(!on||!ac)return;
+ beep=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=520;g.gain.value=.03;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07)},3500)}
+function say(t){return new Promise(ok=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})}
+function play(url,my,text){return new Promise(ok=>{if(my!==gen)return ok();au.src=url;au.onended=()=>ok();au.onerror=()=>say(text).then(ok);au.play().catch(()=>say(text).then(ok))})}
+let srcNode=null;
+function trim(b){const d=b.getChannelData(0),n=d.length,sr=b.sampleRate;let a=0,z=n-1;while(a<n&&Math.abs(d[a])<.01)a++;while(z>a&&Math.abs(d[z])<.01)z--;
+ return [Math.max(0,a/sr-.03),Math.min(b.duration,z/sr+.12)]}
+async function load(url){try{if(!ac)return null;const a=await (await fetch(url)).arrayBuffer();const b=await new Promise((r,j)=>ac.decodeAudioData(a,r,j));b._t=trim(b);return b}catch(e){return null}}
+function playBuf(b,my){return new Promise(ok=>{if(my!==gen)return ok();try{ac.resume()}catch(e){}const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);srcNode=n;
+ n.onended=()=>{if(srcNode===n)srcNode=null;ok()};n.start(0,b._t[0],b._t[1]-b._t[0])})}
+async function ask(text){
+ const my=++gen;working=true;add(text,'me');ui('wait','Jarvis réfléchit…');tick(true);if(casque.checked)relance();
+ let bubble=null,from=0,id;
+ try{
+  const r=await fetch('/api/ask',{method:'POST',headers:H(),body:JSON.stringify({text,voice:voix.value})});
+  if(r.status===401)throw new Error('jeton absent : ouvre le lien complet une fois.');
+  id=(await r.json()).id;
+  const audios=[];let done=false,wake=null,i=0;
+  // récupère les phrases au fil de l'eau
+  const fetcher=(async()=>{while(!done&&my===gen){const j=await (await fetch(`/api/turn/${id}?from=${from}`,{headers:H()})).json();
+    for(const c of j.chunks){c.url=`/api/audio/${id}/${c.i}?k=${encodeURIComponent(K)}`;c.p=load(c.url);audios.push(c);from=c.i+1}if(j.done)done=true;if(wake)wake()}})();
+  while(my===gen){
+   if(i<audios.length){const c=audios[i++];const buf=await c.p;if(my!==gen)break;tick(false);if(!bubble)bubble=add('','ai');bubble.textContent+=(bubble.textContent?' ':'')+c.text;logEl.scrollTop=1e9;
+    speaking=true;ui('talk','');await (buf?playBuf(buf,my):play(c.url,my,c.text));speaking=false;if(my===gen)ui(done&&i>=audios.length?'':'wait','');continue}
+   if(done)break;await new Promise(z=>{wake=z;setTimeout(z,1000)});wake=null}
+  await fetcher.catch(()=>{});
+ }catch(e){add('Erreur : '+e.message,'ai')}
+ tick(false);
+ if(my!==gen)return;
+ working=false;if(listening)ui('rec','Je t\'écoute.');else{ui('','Touche le bouton et parle.');relance()}}
+function hush(){gen++;au.pause();if(srcNode){try{srcNode.stop()}catch(e){}srcNode=null}try{speechSynthesis.cancel()}catch(e){}speaking=false;tick(false)}
+// v3 : micro continu. Jarvis répond après SIL ms de silence (sans attendre la coupure de Safari),
+// le micro se rouvre tout seul s'il se ferme ; avec « Casque », on peut couper Jarvis en parlant.
+let want=false,silT=null,fin='',sent=false;
+function send(){clearTimeout(silT);silT=null;const t=fin.trim();fin='';if(!t||sent)return;sent=true;
+ if(/^(silence|stop|tais-toi|chut)\.?$/i.test(t)){hush();working=false;ui('','D\'accord.');return}
+ if(speaking||working)hush();ask(t)}
+function relance(){if(!want||!hf.checked||listening)return;if(working&&!casque.checked)return;setTimeout(()=>{if(!listening&&want&&(!working||casque.checked))listen()},150)}
+function listen(){if(!SR){etat.textContent="Reconnaissance vocale indisponible ici : ouvre la page dans Safari.";return}
+ if(listening)return;
+ rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=true;fin='';sent=false;const me=rec;
+ rec.onresult=e=>{if(rec!==me)return;let t='';for(const r of e.results)t+=r[0].transcript;if(!t.trim())return;
+  if(speaking&&casque.checked)hush(); // il parle par-dessus : Jarvis se tait
+  if(!fin)fetch('/api/warm?v='+encodeURIComponent(voix.value),{method:'POST',headers:H()}).catch(()=>{});
+  fin=t;sent=false;etat.textContent='« '+t+' »';clearTimeout(silT);silT=setTimeout(()=>{if(rec===me){try{me.abort()}catch(e){}send()}},+sil.value*1000)};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;etat.textContent='Micro refusé : autorise-le pour ce site (et active la Dictée sur Mac).'}
+  else if(e.error!=='no-speech'&&e.error!=='aborted')etat.textContent='Micro : '+e.error};
+ rec.onend=()=>{if(rec!==me)return;listening=false;if(fin.trim()&&!sent)send();
+  if(!working&&!speaking)ui(want&&hf.checked?'rec':'',want&&hf.checked?'Je t\'écoute.':'Touche le bouton et parle.');relance()};
+ try{rec.start();listening=true;if(!working)ui('rec','Parle, je t\'écoute.')}catch(e){etat.textContent='Micro : '+e.message}}
+mic.onclick=()=>{
+ if(!unlocked){unlocked=true;au.src=SILENT;au.play().catch(()=>{});try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  fetch('/api/hello',{method:'POST',headers:H()}).catch(()=>{})}
+ if(speaking){hush();working=false;want=true;listen();return} // couper Jarvis et parler
+ if(listening&&!working){want=false;clearTimeout(silT);try{rec.abort()}catch(e){}listening=false;ui('','Micro coupé. Touche pour reprendre.');return}
+ want=true;listen()};
+$('stop').onclick=async()=>{hush();working=false;want=false;clearTimeout(silT);if(listening){rec.abort();listening=false}ui('','Arrêté.');await fetch('/api/stop',{method:'POST',headers:H()}).catch(()=>{})};
+$('new').onclick=async()=>{hush();working=false;await fetch('/api/new',{method:'POST',headers:H()}).catch(()=>{});logEl.innerHTML='';ui('','Nouvelle conversation. Je t\'écoute dès que tu touches le bouton.')};
+</script></body></html>

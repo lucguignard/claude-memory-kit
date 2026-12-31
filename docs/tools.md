@@ -2,6 +2,8 @@
 
 Everything below is what I actually use every day with Claude, cleaned of anything personal or work-specific. It is all installed by `./install.sh` (in `.claude/skills/`, `.claude/agents/` and `scripts/`). Python helpers need `python3`; each one says what it needs.
 
+The complete assistant, with more skills, apps and server tools, is in [`assistant-complet/`](../assistant-complet/LISEZMOI.md) (in French, separate install).
+
 ## How they fit together
 
 You never have to call most of them. When you ask for something to be *made* (a PDF, a deck, a post, a visual, a mail campaign…), the **project-lead** skill takes over: it frames the request (with **interview-me** if it is vague), splits it into batches, picks the right skill for each, has the result checked, delivers it and writes down what it learned.

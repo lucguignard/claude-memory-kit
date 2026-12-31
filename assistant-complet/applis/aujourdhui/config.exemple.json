@@ -1,0 +1,6 @@
+{
+  "adresse": "https://mon-serveur.mon-tailnet.ts.net:8447/",
+  "appareil": "100.x.x.x",
+  "python": "/home/moi/Assistant/outils/whisper-venv/bin/python",
+  "vocabulaire": "noms de projets, de lieux ou de marques que tu dis souvent, séparés par des virgules"
+}

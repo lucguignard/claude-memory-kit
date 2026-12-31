@@ -1,0 +1,19 @@
+{
+  "ville": "Nantes",
+  "insee": "44109",
+  "zones": ["-59874"],
+  "prix_max": 200000,
+  "surface_min": 40,
+  "mensualite_max": 1000,
+  "taux": 0.035,
+  "assurance": 0.0025,
+  "duree_ans": 25,
+  "frais_ancien": 0.08,
+  "frais_neuf": 0.03,
+  "florilege": 5,
+  "quartiers_exclus": [],
+  "mots_exclus": ["viager", "nue[- ]propri", "parking seul", "local commercial", "résidence (senior|service|étudiant)", "ehpad", "lmnp"],
+  "chambres_min": 1,
+  "etage_min": 0,
+  "premier_sureleve_ok": true
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Commande tailscale, que Tailscale soit installé normalement ou sans droits administrateur (outils/services/installe.sh tailscale).
+#   ts status · ts serve --bg --https=8446 http://127.0.0.1:8792 · ts serve status
+s="$HOME/.local/share/tailscale/tailscaled.sock"
+t="$(command -v tailscale || echo "$HOME/.local/bin/tailscale")"
+if [ -S "$s" ]; then exec "$t" --socket="$s" "$@"; else exec "$t" "$@"; fi

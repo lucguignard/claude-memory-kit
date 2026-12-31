@@ -1,0 +1,48 @@
+{
+ "fps": 25,
+ "taille": [
+  1920,
+  1080
+ ],
+ "polices": "/usr/share/fonts/truetype/lato/",
+ "plans": [
+  {
+   "nom": "macro",
+   "a": 100,
+   "fondu_entree": 20,
+   "transition": "zoom",
+   "duree": 12,
+   "legendes": [
+    {
+     "point": "detail",
+     "texte": "Le détail qui compte",
+     "debut": 18,
+     "fin": 80,
+     "decalage": [
+      -330,
+      -170
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "orbite",
+   "a": 110,
+   "transition": "flou",
+   "duree": 12
+  },
+  {
+   "nom": "final",
+   "a": 125,
+   "titres": [
+    {
+     "texte": "NOM",
+     "sous_titre": "Une ligne sous le nom",
+     "debut": 40,
+     "fin": 125,
+     "tenu": true
+    }
+   ]
+  }
+ ]
+}

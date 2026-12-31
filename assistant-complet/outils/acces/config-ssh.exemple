@@ -1,0 +1,14 @@
+# À ajouter dans ~/.ssh/config de l'ordinateur depuis lequel tu te connectes. Ensuite « ssh claude » ouvre l'assistant.
+Host claude
+  HostName mon-serveur
+  User moi
+  RequestTTY yes
+  RemoteCommand ./c
+
+# Le PC Windows vu depuis le serveur (OpenSSH Server installé, connexion par clé) : sert au réveil et aux rendus.
+Host pc
+  HostName mon-pc
+  User moi
+  IdentityFile ~/.ssh/id_ed25519
+  # Seulement si Tailscale tourne sans droits administrateur sur le serveur :
+  # ProxyCommand $HOME/.local/bin/tailscale --socket=$HOME/.local/share/tailscale/tailscaled.sock nc %h %p

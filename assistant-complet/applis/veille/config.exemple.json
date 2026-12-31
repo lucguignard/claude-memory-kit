@@ -1,0 +1,7 @@
+{
+  "port": 8788,
+  "cle": "une-longue-cle-au-hasard (openssl rand -hex 24)",
+  "ntfy_sujet": "un-nom-impossible-a-deviner (openssl rand -hex 12)",
+  "depot": "/home/moi/Assistant",
+  "adresse": "https://mon-serveur.mon-tailnet.ts.net:8445"
+}

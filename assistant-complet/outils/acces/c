@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ouvre Claude dans le dossier de l'assistant. À copier dans ~ sur le serveur : cp outils/acces/c ~/c && chmod +x ~/c
+# Appel depuis un autre ordinateur : ssh -t moi@mon-serveur ./c
+# (chemin complet, car ~/.local/bin n'est pas dans le PATH d'une commande SSH)
+cd ~/Assistant && exec ~/.local/bin/claude "$@"

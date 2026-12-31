@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veille appart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --fond: #E9EDF1; --papier: #FFFFFF; --encre: #18222E; --gris: #5C6875; --pale: #8A95A1; --filet: #D8DEE4;
+    --bleui: #2B4C8C; --laiton: #9C7A35; --laiton-fond: #F6EEDC; --ok: #2F6B4F; --ok-fond: #E3F0E9;
+    --alerte: #9A4B1E; --alerte-fond: #F7E8DF; --ombre: 0 1px 2px rgba(24,34,46,.06), 0 4px 14px rgba(24,34,46,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fond: #0E141A; --papier: #18212B; --encre: #E6EBF0; --gris: #A3AEB9; --pale: #77838F; --filet: #26323E;
+      --bleui: #8FB0EE; --laiton: #D6B26A; --laiton-fond: #3A3020; --ok: #7CC4A0; --ok-fond: #18332A;
+      --alerte: #E8A782; --alerte-fond: #3A2519; --ombre: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--fond); color: var(--encre);
+    font: 16px/1.45 "Source Sans 3", -apple-system, system-ui, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  a { color: var(--bleui); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* En-tête */
+  .haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .retour { font-size: 15px; text-decoration: none; }
+  select { font: inherit; font-size: 14px; color: var(--encre); background: var(--papier); border: 1px solid var(--filet); border-radius: 10px; padding: 6px 10px; }
+  h1 { font: 700 30px/1.1 "Bricolage Grotesque", sans-serif; margin: 14px 0 4px; letter-spacing: -.015em; }
+  .sous { color: var(--gris); font-size: 15px; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 6px; }
+  .stat { background: var(--papier); border-radius: 14px; padding: 10px 12px; box-shadow: var(--ombre); border: 1px solid var(--filet); }
+  .stat b { display: block; font: 700 26px/1.1 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--gris); }
+  .stat.or { background: var(--laiton-fond); border-color: transparent; }
+  .stat.or b { color: var(--laiton); }
+
+  h2 { font: 700 20px/1.2 "Bricolage Grotesque", sans-serif; margin: 30px 0 4px; }
+  .h2sous { color: var(--gris); font-size: 14px; margin: 0 0 12px; }
+
+  /* Grandes cartes (pépites, florilège) */
+  .carte { background: var(--papier); border-radius: 18px; overflow: hidden; margin: 0 0 16px; box-shadow: var(--ombre); border: 1px solid var(--filet); }
+  .carte.pep { border: 2px solid var(--laiton); }
+  .photo { position: relative; display: block; }
+  .photo img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; background: var(--filet); }
+  .surphoto { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .surphoto span { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(14,20,26,.72); color: #fff; backdrop-filter: blur(4px); }
+  .surphoto .gem { background: var(--laiton); }
+  .corps { padding: 14px 16px 16px; }
+  .ligne1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .prix { font: 700 26px/1.1 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+  .mois { font-weight: 700; color: var(--ok); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mois small { font-weight: 400; color: var(--gris); }
+  .carac { margin: 6px 0 0; font-weight: 600; }
+  .lieu { color: var(--gris); font-size: 15px; margin: 1px 0 10px; }
+
+  .pastilles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .p { font-size: 13px; border-radius: 99px; padding: 2px 9px; color: var(--gris); background: var(--fond); white-space: nowrap; }
+  .p.bon { background: var(--ok-fond); color: var(--ok); }
+  .p.att { background: var(--alerte-fond); color: var(--alerte); }
+  .p.pep { background: var(--laiton); color: #fff; font-weight: 700; }
+
+  /* Comparaison au marché : deux jauges */
+  .jauges { display: grid; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--fond); }
+  .jauge { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; font-size: 14px; }
+  .jauge .ecart { font: 700 18px/1 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; text-align: right; }
+  .jauge .ecart.moins { color: var(--ok); } .jauge .ecart.plus { color: var(--alerte); }
+  .jauge .txt { color: var(--gris); line-height: 1.3; }
+  .jauge .txt b { color: var(--encre); font-weight: 600; }
+  .barre { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ok) 0%, var(--filet) 50%, var(--alerte) 100%); opacity: .55; margin-top: 5px; }
+  .barre i { position: absolute; top: -4px; width: 4px; height: 14px; border-radius: 2px; background: var(--encre); transform: translateX(-2px); }
+  .jtemps { font-size: 13px; color: var(--gris); }
+
+  .extrait { font-size: 15px; color: var(--gris); margin: 0 0 12px; }
+  .bas { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--gris); }
+  .bouton { display: inline-block; text-decoration: none; font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 10px; background: var(--encre); color: var(--papier); white-space: nowrap; }
+
+  /* Barre de tri et filtres */
+  .outils { position: sticky; top: 0; z-index: 2; background: var(--fond); padding: 10px 0 8px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .filtres { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .filtres::-webkit-scrollbar { display: none; }
+  .filtres button { font: inherit; font-size: 14px; border: 1px solid var(--filet); background: var(--papier); color: var(--encre); border-radius: 99px; padding: 5px 12px; white-space: nowrap; cursor: pointer; }
+  .filtres button[aria-pressed="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+  .tri { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; color: var(--gris); }
+
+  /* Liste compacte, une ligne dépliable par annonce */
+  .liste { background: var(--papier); border-radius: 16px; border: 1px solid var(--filet); box-shadow: var(--ombre); overflow: hidden; }
+  details.ligne + details.ligne { border-top: 1px solid var(--filet); }
+  details.ligne summary { list-style: none; display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 10px; cursor: pointer; }
+  details.ligne summary::-webkit-details-marker { display: none; }
+  .vign { width: 92px; height: 92px; border-radius: 10px; object-fit: cover; background: var(--filet); display: block; }
+  .info { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+  .info .l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .info .px { font: 700 18px/1.15 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+  .info .mo { font-size: 14px; font-weight: 700; color: var(--ok); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .info .l2 { font-size: 14px; }
+  .info .l3 { font-size: 13px; color: var(--gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info .pastilles { margin: 4px 0 0; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+  .info .p { font-size: 12px; padding: 1px 7px; }
+  .deplie { padding: 0 12px 14px; }
+  .vide { padding: 18px; color: var(--gris); text-align: center; }
+
+  details.bloc { margin: 26px 0 0; background: var(--papier); border: 1px solid var(--filet); border-radius: 14px; padding: 12px 16px; font-size: 15px; color: var(--gris); }
+  details.bloc summary { cursor: pointer; font-weight: 700; color: var(--encre); }
+  details.bloc ul { margin: 10px 0 0; padding-left: 18px; }
+  details.bloc b { color: var(--encre); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <div class="haut">
+    <a class="retour" href="/">← Veille du matin</a>
+    <select id="jour" aria-label="Choisir le jour"></select>
+  </div>
+  <h1>Veille appart</h1>
+  <p class="sous" id="resume">Chargement…</p>
+  <div class="stats" id="stats" hidden></div>
+
+  <section id="s-pep" hidden>
+    <h2>💎 Pépites</h2>
+    <p class="h2sous">Nettement sous les annonces et les ventes comparables. À visiter vite.</p>
+    <div id="pep"></div>
+  </section>
+
+  <section id="s-flori" hidden>
+    <h2>Le florilège du jour</h2>
+    <p class="h2sous">Les meilleures nouveautés selon le prix, l'énergie, les charges et la surface.</p>
+    <div id="flori"></div>
+  </section>
+
+  <section>
+    <h2>Toutes les annonces</h2>
+    <div class="outils">
+      <div class="filtres" id="filtres"></div>
+      <div class="tri"><span id="compte"></span>
+        <label>Trier : <select id="tri">
+          <option value="note">Recommandé</option>
+          <option value="prix">Prix</option>
+          <option value="m2">Prix au m²</option>
+          <option value="mois">Coût par mois</option>
+          <option value="surface">Surface</option>
+          <option value="ecart">Écart vs ventes</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="liste" id="tous"></div>
+  </section>
+
+  <details class="bloc" id="marche" hidden><summary>Le marché dans ta ville</summary><ul id="marche-l"></ul></details>
+  <details class="bloc"><summary>Comment c'est calculé</summary><p id="note"></p></details>
+</main>
+<script>
+const eur = n => n == null ? '?' : n.toLocaleString('fr-FR') + ' €';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const signe = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
+const img = (u, w, h) => u ? esc(u + (u.includes('?') ? '' : `?width=${w}&height=${h}&fit=cover`)) : '';
+const lieu = b => esc(String(b.quartier || 'Quartier inconnu').split(' - ')[0]);
+const VERDICT = { pepite: ['💎 Pépite', 'pep'], bon: ['Bon prix', 'bon'], decote: ['Pas cher, mais travaux ou DPE', 'att'], cher: ['Cher pour le secteur', 'att'] };
+const stocke = { lire(k) { try { return localStorage.getItem(k); } catch { return null; } }, ecrire(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+function pastilles(b, court) {
+  const p = [];
+  if (b.nouveau) p.push(['Nouveau', 'bon']);
+  if (b.baisse) p.push([`↘ ${eur(b.baisse)}`, 'bon']);
+  if (VERDICT[b.verdict]) p.push(court && b.verdict === 'decote' ? ['Travaux ou DPE', 'att'] : VERDICT[b.verdict]);
+  p.push([`DPE ${b.dpe === 'NS' || !b.dpe ? '?' : b.dpe}`, /[ABC]/.test(b.dpe) ? 'bon' : /[FG]/.test(b.dpe) ? 'att' : '']);
+  if (!court) {
+    if (b.travaux) p.push(['Travaux mentionnés', 'att']);
+    if (b.etage == null) p.push(['Étage non indiqué', 'att']);
+    else p.push([b.etage === 0 ? 'RDC' : `${b.etage}${b.etage === 1 ? 'er' : 'e'} étage${b.etage === 1 && b.sureleve ? ' surélevé' : ''}${b.ascenseur ? ' · ascenseur' : b.etage >= 3 ? ' sans ascenseur' : ''}`, b.etage >= 3 && !b.ascenseur ? 'att' : '']);
+    if (b.neuf) p.push(['Neuf', 'bon']);
+    p.push([b.vendeur === 'particulier' ? 'Particulier' : 'Agence', '']);
+  }
+  return `<div class="pastilles">${p.map(([t, c]) => `<span class="p ${c}">${esc(t)}</span>`).join('')}</div>`;
+}
+
+// Jauge : de −40 % (gauche, vert) à +40 % (droite, orange), repère au centre = médiane.
+function jauge(titre, X, detail) {
+  const pos = Math.max(2, Math.min(98, 50 + X.ecart * 1.25));
+  return `<div class="jauge"><span class="ecart ${X.ecart < 0 ? 'moins' : 'plus'}">${signe(X.ecart)}</span>
+    <div class="txt">vs <b>${titre}</b> · ${detail}<div class="barre"><i style="left:${pos}%"></i></div></div></div>`;
+}
+function vsMarche(b) {
+  const A = b.vs_annonces, V = b.vs_ventes, l = [];
+  if (A) l.push(jauge(`${A.n} annonces`, A, `à ${A.rayon < 1000 ? A.rayon + ' m' : A.rayon / 1000 + ' km'}, médiane ${eur(A.mediane_m2)}/m²`));
+  if (V) l.push(jauge(`${V.n} ventes signées`, V, `médiane ${eur(V.mediane_m2)}/m²`));
+  const t = [];
+  if (b.en_ligne_j != null) t.push(b.en_ligne_j === 0 ? 'en ligne depuis aujourd\'hui' : `en ligne depuis ${b.en_ligne_j} j`);
+  if (b.nb_baisses) t.push(`${b.nb_baisses} baisse${b.nb_baisses > 1 ? 's' : ''} de prix`);
+  if (t.length) l.push(`<div class="jtemps">${t.join(' · ')}</div>`);
+  return l.length ? `<div class="jauges">${l.join('')}</div>` : '';
+}
+const extrait = b => `<p class="extrait">${esc(String(b.extrait || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '))}…</p>`;
+const bas = b => `<div class="bas"><span>Mensualité ${eur(b.mensualite)} + charges ${b.charges != null ? eur(b.charges) : 'non indiquées'}</span>
+  <a class="bouton" href="${esc(b.lien)}" target="_blank" rel="noopener">Voir l'annonce</a></div>`;
+const carac = b => `${b.surface} m² · ${b.pieces ?? '?'} pièces${b.chambres ? ` · ${b.chambres} ch.` : ''} · ${eur(b.prix_m2)}/m²`;
+
+function carte(b) {
+  const sur = [];
+  if (b.verdict === 'pepite') sur.push('<span class="gem">💎 Pépite</span>');
+  if (b.nouveau) sur.push('<span>Nouveau</span>');
+  if (b.vs_ventes) sur.push(`<span>${signe(b.vs_ventes.ecart)} vs ventes</span>`);
+  return `<article class="carte ${b.verdict === 'pepite' ? 'pep' : ''}">
+    ${b.photo ? `<a class="photo" href="${esc(b.lien)}" target="_blank" rel="noopener"><img src="${img(b.photo, 600, 375)}" alt="" decoding="async"><div class="surphoto">${sur.join('')}</div></a>` : ''}
+    <div class="corps">
+      <div class="ligne1"><span class="prix">${eur(b.prix)}</span><span class="mois">≈ ${eur(b.cout_mois)}<small>/mois</small></span></div>
+      <div class="carac">${carac(b)}</div>
+      <div class="lieu">${esc(b.quartier || 'Quartier inconnu')}</div>
+      ${pastilles(b)}${vsMarche(b)}${extrait(b)}${bas(b)}
+    </div></article>`;
+}
+function ligne(b) {
+  return `<details class="ligne"><summary>
+      <img class="vign" src="${img(b.photo, 200, 200)}" alt="" loading="lazy" decoding="async">
+      <div class="info">
+        <div class="l1"><span class="px">${eur(b.prix)}</span><span class="mo">≈ ${eur(b.cout_mois)}/mois</span></div>
+        <div class="l2">${b.surface} m² · T${b.pieces ?? '?'} · ${eur(b.prix_m2)}/m²</div>
+        <div class="l3">${lieu(b)}${b.etage != null ? ` · ${b.etage === 0 ? 'RDC' : b.etage + (b.etage === 1 ? 'er' : 'e') + ' ét.'}` : ''}</div>
+        ${pastilles(b, true)}
+      </div></summary>
+    <div class="deplie">${pastilles(b)}${vsMarche(b)}${extrait(b)}${bas(b)}</div></details>`;
+}
+
+const FILTRES = [
+  ['tous', 'Toutes', () => true],
+  ['nouv', 'Nouveaux & baisses', b => b.nouveau || b.baisse > 0],
+  ['prix', 'Bons prix', b => b.verdict === 'pepite' || b.verdict === 'bon'],
+  ['dpe', 'DPE A à D', b => /[ABCD]/.test(b.dpe || '')],
+  ['asc', 'Ascenseur', b => b.ascenseur],
+  ['t4', 'T4 et +', b => (b.pieces || 0) >= 4],
+];
+const TRIS = {
+  note: (a, b) => (b.note ?? 0) - (a.note ?? 0), prix: (a, b) => a.prix - b.prix, m2: (a, b) => a.prix_m2 - b.prix_m2,
+  mois: (a, b) => a.cout_mois - b.cout_mois, surface: (a, b) => b.surface - a.surface,
+  ecart: (a, b) => (a.vs_ventes?.ecart ?? 999) - (b.vs_ventes?.ecart ?? 999),
+};
+const etat = { filtre: 'tous', tri: stocke.lire('appart-tri') || 'note', biens: [] };
+
+function liste() {
+  const f = FILTRES.find(x => x[0] === etat.filtre)[2];
+  const l = etat.biens.filter(f).sort(TRIS[etat.tri] || TRIS.note);
+  document.getElementById('compte').textContent = `${l.length} annonce${l.length > 1 ? 's' : ''}`;
+  document.getElementById('tous').innerHTML = l.length ? l.map(ligne).join('') : '<div class="vide">Aucune annonce avec ce filtre.</div>';
+  document.getElementById('filtres').innerHTML = FILTRES.map(([k, t, fn]) =>
+    `<button data-f="${k}" aria-pressed="${k === etat.filtre}">${t} <span class="num">${etat.biens.filter(fn).length}</span></button>`).join('');
+}
+document.getElementById('filtres').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  etat.filtre = b.dataset.f; liste();
+});
+const triSel = document.getElementById('tri');
+triSel.value = etat.tri;
+triSel.addEventListener('change', () => { etat.tri = triSel.value; stocke.ecrire('appart-tri', etat.tri); liste(); });
+
+function marche(m) {
+  const el = document.getElementById('marche');
+  if (!m) { el.hidden = true; return; }
+  const l = [`<b>${m.annonces_actives}</b> annonces dans l'ancien, médiane <b>${eur(m.mediane_m2)}/m²</b> demandés`];
+  if (m.mediane_m2_il_y_a_90j) { const e = Math.round((m.mediane_m2 - m.mediane_m2_il_y_a_90j) / m.mediane_m2_il_y_a_90j * 100); l.push(`<b>${signe(e)}</b> depuis ${m.jours_suivis < 90 ? 'le ' + m.depuis.split('-').reverse().join('/') : '90 jours'}`); }
+  l.push(`Ventes signées : médiane <b>${eur(m.dvf_mediane_m2)}/m²</b> (${m.dvf_ventes.toLocaleString('fr-FR')} ventes, ${m.dvf_periode})`);
+  if (m.duree_mediane_en_ligne != null) l.push(`<b>${m.disparues_90j}</b> annonces parties en 90 j, après <b>${m.duree_mediane_en_ligne} j</b> en ligne (médiane)`);
+  else l.push(`Historique suivi depuis le ${m.depuis.split('-').reverse().join('/')} : la référence « 3 derniers mois » s'étoffe chaque jour`);
+  document.getElementById('marche-l').innerHTML = l.map(x => `<li>${x}</li>`).join('');
+  el.hidden = false;
+}
+const dateFr = j => new Date(j + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+
+async function charger(date) {
+  let d;
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch('/api/appart' + (date ? `?date=${date}` : ''), { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 403 ? 'Accès refusé : rouvre la page depuis la notification du matin.' : 'Le serveur a répondu ' + r.status + '.');
+    d = await r.json();
+  } catch (e) {
+    document.getElementById('resume').textContent = e.name === 'AbortError' ? 'Le serveur ne répond pas (Tailscale est-il connecté sur le téléphone ?). Recharge la page.' : e.message;
+    return;
+  } finally { clearTimeout(t); }
+  if (!d) { document.getElementById('resume').textContent = 'La veille appart n\'a pas encore tourné.'; return; }
+
+  document.getElementById('jour').innerHTML = d.jours.map(j => `<option value="${j}" ${j === d.date ? 'selected' : ''}>${dateFr(j)}</option>`).join('');
+  const parId = Object.fromEntries(d.biens.map(b => [b.id, b]));
+  const pep = (d.pepites || []).map(id => parId[id]).filter(Boolean);
+  const flori = (d.florilege || []).map(id => parId[id]).filter(Boolean).filter(b => b.verdict !== 'pepite');
+  const nouv = d.biens.filter(b => b.nouveau || b.baisse > 0).length;
+
+  document.getElementById('resume').textContent = d.premier_passage
+    ? `Premier passage : tout ce qui est dans tes critères. Dès demain, les nouveautés et les baisses ressortent.`
+    : `${dateFr(d.date)} · ${d.total_marche} annonces lues`;
+  const st = document.getElementById('stats');
+  st.innerHTML = `<div class="stat ${pep.length ? 'or' : ''}"><b>${pep.length}</b><span>pépite${pep.length > 1 ? 's' : ''}</span></div>
+    <div class="stat"><b>${nouv}</b><span>nouvelle${nouv > 1 ? 's' : ''} ou en baisse</span></div>
+    <div class="stat"><b>${d.dans_criteres}</b><span>dans tes critères</span></div>`;
+  st.hidden = false;
+
+  document.getElementById('s-pep').hidden = !pep.length;
+  document.getElementById('pep').innerHTML = pep.map(carte).join('');
+  document.getElementById('s-flori').hidden = !flori.length;
+  document.getElementById('flori').innerHTML = flori.map(carte).join('');
+
+  etat.biens = d.biens;
+  liste();
+  marche(d.marche);
+
+  const c = d.criteres;
+  document.getElementById('note').textContent = `Sources : Bien'ici (agences surtout) et les alertes Leboncoin reçues par mail (sans étage, DPE ni charges : à vérifier sur l'annonce ; un même bien vu sur les deux sites n'apparaît qu'une fois, au prix le plus bas). SeLoger et PAP ne sont pas lisibles par le serveur. Critères : ${c.surface_min} m² minimum, mensualité ≤ ${c.mensualite_max} € sur ${c.duree_ans} ans à ${(c.taux * 100).toFixed(2)} % + assurance ${(c.assurance * 100).toFixed(2)} %, frais de notaire inclus (${c.frais_ancien * 100} % ancien, ${c.frais_neuf * 100} % neuf). Taxe foncière non comptée. Prix vs marché : chaque annonce est comparée aux annonces semblables (surface ±30 %, au plus près, 90 derniers jours) et aux ventes réellement signées autour (DVF, 24 derniers mois publiés). « Pépite » : parmi les 10 % les moins chères des annonces comparables, dans les 20 % les moins chères des ventes et au moins 10 % sous leur médiane, sans travaux annoncés ni DPE F/G. Un prix bas a souvent une raison (état, copro, bruit) : la pépite dit « à visiter vite », pas « à acheter ». « Recommandé » : prix vs quartier, énergie, charges, surface.`;
+}
+document.getElementById('jour').addEventListener('change', e => charger(e.target.value));
+charger();
+</script>
+</body>
+</html>

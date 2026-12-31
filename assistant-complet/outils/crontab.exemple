@@ -1,0 +1,25 @@
+# Tâches planifiées. Ajouter avec « crontab -e » seulement les lignes voulues ; adapter /home/moi.
+# Les tâches qui lancent Claude (audit, veille, point du matin) consomment ton abonnement chaque nuit.
+SHELL=/bin/bash
+PATH=/home/moi/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+# Ménage des fichiers temporaires, 3 h 10
+10 3 * * * /home/moi/Assistant/outils/scripts/range-tmp.sh 24
+# Copie de secours chiffrée, 3 h 30
+30 3 * * * /home/moi/Assistant/outils/scripts/secours-drive.sh
+# Serveur Minecraft : archive, 4 h 30
+#30 4 * * * /home/moi/Assistant/outils/minecraft/sauvegarde.sh >> /home/moi/Assistant/logs/minecraft.log 2>&1
+# Audit de nuit de l'assistant, 5 h
+#0 5 * * * /home/moi/Assistant/scripts/audit.sh >> /home/moi/Assistant/logs/audit.log 2>&1
+# Veille : recherche à 6 h, notification à 7 h
+#0 6 * * * /home/moi/Assistant/scripts/veille.sh >> /home/moi/Assistant/logs/veille.log 2>&1
+#0 7 * * * /home/moi/Assistant/applis/veille/notif.sh >> /home/moi/Assistant/logs/veille.log 2>&1
+# Point du matin par mail, jours ouvrés, 7 h 30
+#30 7 * * 1-5 /home/moi/Assistant/scripts/point-du-matin.sh >> /home/moi/Assistant/logs/point-du-matin.log 2>&1
+# Mails reçus par l'assistant et écrits par des personnes : transférés toutes les 10 min
+#*/10 * * * * /usr/bin/python3 /home/moi/Assistant/scripts/mail-transfert.py >> /home/moi/Assistant/logs/mail-transfert.log 2>&1
+# Appartements : annonces chaque matin, prix réels de vente (DVF) le 1er du mois
+#40 6 * * * cd /home/moi/Assistant/applis/immo && node veille-immo.js >> /home/moi/Assistant/logs/immo.log 2>&1
+#15 6 1 * * cd /home/moi/Assistant/applis/immo && node dvf-maj.js >> /home/moi/Assistant/logs/immo.log 2>&1
+# Courses : proposition de menus, nuit du mercredi au jeudi
+#0 2 * * 4 /home/moi/Assistant/applis/courses/mercredi.sh >> /home/moi/Assistant/logs/courses.log 2>&1

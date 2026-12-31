@@ -1,0 +1,124 @@
+@font-face{font-family:Urbanist;src:url(/urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px);--rang:calc(50px + var(--bas))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:#041019}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff;font:500 17px/1.35 Urbanist,-apple-system,system-ui,sans-serif;text-shadow:0 0 14px rgba(2,28,42,.45),0 1px 2px rgba(2,28,42,.4);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;text-shadow:inherit}
+button{background:none;border:0;padding:0;text-align:left;touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}
+main:focus{outline:0}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* rien en position:fixed : iOS peint une bande unie sur la barre d'état dès qu'un élément fixé touche le bord */
+#eau{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+
+header{position:relative;display:flex;justify-content:space-between;gap:12px;padding:calc(var(--haut)*1.32 + 14px) 12px 6px 20px}
+h1{font-size:30px;font-weight:650;line-height:1.1;letter-spacing:-.015em}
+#phrase{margin-top:4px;color:rgba(255,255,255,.88)}
+#trait{position:absolute;left:20px;right:20px;bottom:-5px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+#trait i{display:block;height:100%;border-radius:2px;background:#fff;transform:scaleX(0);transform-origin:0 0;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#plus{width:48px;height:48px;display:grid;place-items:center;flex:none;margin-top:-7px}
+svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+#vue{position:relative;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 28px),transparent)}
+#vue::-webkit-scrollbar{display:none}
+h2{font-size:23px;font-weight:650;line-height:1.15;letter-spacing:-.01em}
+h3{font-size:19px;font-weight:650;line-height:1.22;overflow-wrap:anywhere}
+small,.doux{display:block;font-size:15px;line-height:1.35;color:rgba(255,255,255,.86);font-weight:500}
+time{font-variant-numeric:tabular-nums}
+/* une ligne : à gauche l'heure ou le rond à cocher, à droite le texte */
+.l{display:grid;grid-template-columns:62px minmax(0,1fr);padding:11px 0}
+.l+.l{border-top:1px solid rgba(255,255,255,.15)}
+.l>time{font-size:16px;font-weight:600;line-height:26px}
+.mot{display:block;width:100%;min-height:26px;font-size:18px;font-weight:600;line-height:26px;overflow-wrap:anywhere}
+.mot small{margin-top:1px}
+.passe .mot,.passe>time{font-weight:500;color:rgba(255,255,255,.76)}
+.mot>span,.grand h2>span{background:linear-gradient(currentColor,currentColor) 0 56%/0 1.5px no-repeat;transition:background-size .38s ease-out .08s}
+.coche .mot>span,.coche h2>span{background-size:100% 1.5px}
+.ok{position:relative;display:block;width:56px;height:50px;margin:-12px 0 -12px -10px}
+.ok input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;-webkit-appearance:auto;appearance:auto;cursor:pointer}
+.ok:focus-within:has(:focus-visible){outline:2px solid #fff;outline-offset:-4px;border-radius:12px}
+.ok svg{position:absolute;left:10px;top:10px;width:30px;height:30px;pointer-events:none;overflow:visible}
+.ok .r{stroke-width:1.8;opacity:.9}
+.ok .p{fill:#fff;stroke:none;transform:scale(0);transform-origin:15px 15px;transition:transform .3s cubic-bezier(.3,1.45,.5,1)}
+.ok .v{stroke:#0b2f3d;stroke-width:2.6;stroke-dasharray:17;stroke-dashoffset:17;transition:stroke-dashoffset .24s ease-out .14s}
+.ok:active svg{transform:scale(.9)}
+.coche .ok .p{transform:none}.coche .ok .v{stroke-dashoffset:0}
+.passe.coche .ok .p{fill:rgba(255,255,255,.72)}
+.tard{color:#ffe3a8}
+.grand{padding:4px 0 8px}
+.grand h2{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.grand p{margin:8px 0 12px;font-size:18px}
+.actes,.rang{display:flex;flex-wrap:wrap;column-gap:20px;align-items:center}
+.actes button,.rang button,.lien{min-height:44px;font-weight:600;font-size:16px;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 14px)/100% 1px no-repeat}
+.actes p{flex-basis:100%;padding:4px 0 10px}
+button.fort,#envoi{min-height:44px;padding:0 20px;border-radius:12px;background:#fff;color:#0b2f3d;text-decoration:none;text-shadow:none;font-weight:650;font-size:17px}
+.rang{margin-top:8px}
+.ask input{width:100%;height:46px;margin-top:8px}
+input{border-radius:12px;border:0;background:#fff;color:#0b2f3d;text-shadow:none;padding:0 14px;font-size:17px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:#506d78;opacity:1}
+
+#liste{padding:22px 20px 120px}
+#liste section+section,#liste h2+section,#liste section+h2,#liste section+.lien,.lien+section{margin-top:30px}
+#liste section>h2{font-size:21px;margin-bottom:6px}#liste .grand>h2{font-size:34px;margin:0}
+#liste>h2{margin:38px 0 -8px}
+.oui{display:flex;align-items:center;gap:10px;padding:9px 0}.oui h3{flex:1;margin:0}.oui button{min-height:44px;min-width:58px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.6);font-weight:650;font-size:16px}.oui button:active{background:#fff;color:#0b2f3d}
+.ask:not(.oui)+.oui{margin-top:18px}.ask+.ask:not(.oui){margin-top:22px}
+.lien{display:block}
+.date h3{display:flex;align-items:center;margin-bottom:2px}
+.date h3 b{width:62px;font-size:28px;font-weight:650;line-height:44px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.date h3 span{flex:1}
+.date h3 button{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
+.date h3 svg{width:22px;height:22px}
+.date>.doux{padding-left:62px;margin-top:-10px}
+#liste .date+.date{margin-top:16px}
+details{padding-bottom:20px}
+summary{list-style:none;min-height:44px;cursor:pointer}summary::-webkit-details-marker{display:none}
+.cr{white-space:pre-wrap;margin:8px 0;overflow-wrap:anywhere}
+.cr b{font-weight:700}
+details p{margin-top:8px;overflow-wrap:anywhere}
+
+#dire{position:absolute;left:16px;right:16px;bottom:calc(var(--rang) + 7px);display:flex;justify-content:flex-end;align-items:center;gap:12px;pointer-events:none;z-index:2}
+#dire>*{pointer-events:auto}
+#ecoute{font-weight:650;pointer-events:none}
+#mot{display:none;flex:1;min-width:0;height:50px}
+[data-ecran=jarvis] #mot{display:block}
+#micro{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f3f7f6;color:#0b2f3d;box-shadow:0 1px 2px rgba(2,24,36,.35),0 8px 20px rgba(2,24,36,.28);transition:scale .18s,background .2s}
+#micro:active{scale:.94}
+#micro .s{display:none;fill:currentColor}
+#micro.on{background:#e2502b;color:#fff}#micro.on .s{display:block}#micro.on .m{display:none}
+.on~#mot,#dire:has(.on) #mot{display:none!important}
+
+nav{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px var(--bas);height:var(--rang)}
+nav a{display:grid;place-items:center;color:rgba(255,255,255,.84);text-decoration:none;font-size:16px;font-weight:600}
+nav a[aria-current]{color:#fff;font-weight:750;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+
+#mot-bas{position:absolute;left:16px;right:16px;bottom:calc(var(--rang) + 82px);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 18px;min-height:50px;border-radius:12px;background:#fff;color:#0b2f3d;text-shadow:none;font-weight:600;opacity:0;visibility:hidden;translate:0 10px;transition:opacity .22s,translate .22s,visibility .22s;z-index:5}
+#mot-bas.vu{opacity:1;visibility:visible;translate:0 0}
+#mot-bas button{min-height:48px;font-weight:700;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 12px)/100% 1.5px no-repeat}
+
+dialog{position:absolute;inset:0;height:fit-content;margin:auto 0 0;width:100%;max-width:100%;max-height:94dvh;overflow:auto;border:0;border-radius:22px 22px 0 0;padding:24px 20px calc(18px + var(--bas));background:#fff;color:#0b2f3d;text-shadow:none}
+dialog::backdrop{position:absolute;background:rgba(2,24,36,.5)}
+dialog[open]{animation:monte .36s cubic-bezier(.2,.8,.2,1)}
+@keyframes monte{from{transform:translateY(60%)}}
+fieldset{border:0;padding:0;min-width:0}
+.choix{display:flex;flex-wrap:wrap;gap:2px 20px;margin:12px 0 10px}
+.choix label{position:relative;min-height:44px;display:grid;place-items:center;font-weight:600;color:#486672}
+.choix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0}
+.choix :checked+span{color:#0b2f3d;font-weight:750;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.choix :focus-visible+span{outline:2px solid #0b2f3d;outline-offset:5px;border-radius:4px}
+.champ{display:block;flex:1 1 92px;min-width:0;font-size:15px;font-weight:600;color:#486672;margin-bottom:14px}
+.champ input{display:block;width:100%;min-width:0;height:48px;margin-top:5px;background:#e9f0f1;color:#0b2f3d;font-size:17px;font-weight:600;padding:0 12px}
+dialog .rang{gap:0 12px;margin:0;justify-content:space-between}
+.champ:has([type=date]){flex-basis:100%}
+.option{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}
+.option input{width:24px;height:24px;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:#0b2f3d}
+.aide{font-size:15px;color:#486672;margin-bottom:10px}
+#faute{color:#a52a12;font-weight:600;min-height:24px}
+dialog button{min-height:48px;font-weight:650;color:#0b2f3d}
+dialog button.fort{background:#0b2f3d;color:#fff;min-height:50px;padding:0 28px}
+
+@media (prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
+#vue{-webkit-mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 90px),transparent calc(100% - 6px));mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 90px),transparent calc(100% - 6px))}

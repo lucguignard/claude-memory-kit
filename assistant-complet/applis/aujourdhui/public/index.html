@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aujourd’hui</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="icon" href="/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Aujourd’hui">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#041019">
+<link rel="stylesheet" href="/app.css">
+<body>
+<canvas id="eau" aria-hidden="true"></canvas>
+<header><div><h1 id="titre"></h1><p id="phrase"></p></div><button id="plus" aria-label="Ajouter un rendez-vous, une tâche ou une envie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><div id="trait" aria-hidden="true" hidden><i></i></div></header>
+<main id="vue" tabindex="-1"><div id="liste"></div></main>
+<form id="dire"><p id="ecoute" hidden>Je t’écoute, touche pour finir</p><label class="cache" for="mot">Dis-le à Jarvis</label><input id="mot" placeholder="Dis-le à Jarvis" autocomplete="off" enterkeyhint="send"><button id="micro" type="button" aria-label="Enregistrer une note vocale"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/><path class="s" d="M7 7h10v10H7z"/></svg></button><button id="envoi" hidden>Envoyer</button></form>
+<nav aria-label="Écrans"><a href="#jour">Aujourd’hui</a><a href="#agenda">Agenda</a><a href="#taches">À faire</a><a href="#jarvis">Jarvis</a></nav>
+<div id="mot-bas" role="status"></div>
+<dialog id="feuille" aria-labelledby="feuille-titre"><form method="dialog" id="ajout">
+<h2 id="feuille-titre">Ajouter</h2>
+<fieldset class="choix"><legend class="cache">Quoi ?</legend>
+<label><input type="radio" name="sorte" value="moi"><span>Pour moi</span></label><label><input type="radio" name="sorte" value="rdv"><span>Rendez-vous</span></label><label><input type="radio" name="sorte" value="tache"><span>Tâche</span></label><label><input type="radio" name="sorte" value="envie"><span>Envie</span></label></fieldset>
+<label class="champ">Quoi<input name="titre" maxlength="110" required autocomplete="off"></label>
+<fieldset class="choix" data-pour="rdv tache"><legend class="cache">Pro ou perso ?</legend><label><input type="radio" name="zone" value="Perso" checked><span>Perso</span></label><label><input type="radio" name="zone" value="Pro"><span>Pro</span></label></fieldset>
+<p id="neutre" class="aide">Titre neutre : pas de nom de client.</p>
+<div class="rang" data-pour="moi rdv tache"><label class="champ">Jour<input type="date" name="date"></label><label class="champ">Début<input type="time" name="debut"></label><label class="champ" data-pour="moi rdv">Fin<input type="time" name="fin"></label></div>
+<label class="option" data-pour="moi rdv"><input type="checkbox" name="chaque"><span>Chaque semaine</span></label>
+<p class="aide" data-pour="tache">Avec une heure, je te le rappelle à ce moment-là.</p>
+<p id="faute" role="alert"></p>
+<div class="rang"><button type="button" id="fermer">Fermer</button><button class="fort" id="valider">Ajouter</button></div>
+</form></dialog>
+<script src="/scene.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

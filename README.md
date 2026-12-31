@@ -73,7 +73,18 @@ What you get, concretely:
 - **A morning radar** — 5 tools matched to your real day, one command to install.
 - **Guardrails** — Secret filter, protection against instructions hidden in web pages, cost warning.
 
-## Try it
+## The complete assistant (in French)
+
+The kit below is the short version. The [`assistant-complet/`](assistant-complet/LISEZMOI.md) folder is a cleaned copy of everything else I run: the rules, 24 skills, the guards, 8 phone-friendly apps (control center, voice, groceries and menus, tournament…), waking the PC remotely, backups, and notes on how we built it. It is written in French and needs a Linux computer that stays on.
+
+```bash
+git clone https://github.com/lucguignard/claude-memory-kit.git
+bash claude-memory-kit/assistant-complet/installe.sh
+```
+
+Pick one or the other: they are two separate installs.
+
+## Try the base kit
 
 ```bash
 git clone https://github.com/lucguignard/claude-memory-kit.git
@@ -89,7 +100,7 @@ You need Claude Code, bash, git and jq (`brew install jq` on a Mac).
 
 ## Being honest about the limits
 
-- I've only used it on Linux. The scripts are written to work on a Mac too, but I haven't been able to test it. If you try, tell me.
+- I use it every day on Linux. The base kit was tested once on a Mac (install and hooks), not the night jobs. The complete assistant has only been tried on Linux.
 - The night jobs need a computer that is on (and awake) at night, and they use your Claude subscription like a normal session. They run on Sonnet by default to keep it reasonable, and you can skip them completely.
 - Your notes stay in a local folder. Only what Claude Code already sends leaves your machine, plus optional phone alerts (through [ntfy](https://ntfy.sh)) with generic text, never the conversation.
 - The secret filter is a safety net, not a guarantee. Keep your real passwords in a password manager.
