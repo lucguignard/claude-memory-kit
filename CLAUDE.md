@@ -16,8 +16,8 @@ Quelqu'un t'a donné ce dépôt. Il contient le savoir-faire de Luc avec Claude 
 ## Comment aider la personne
 1. Demande-lui ce qu'elle veut faire et sur quel ordinateur (Linux, Mac, Windows, allumé en permanence ou non). Une question à la fois.
 2. Propose un seul chemin :
-   - **une pièce** : un skill, un script ou une méthode copié dans son projet. Le meilleur choix pour commencer ;
-   - **le kit de base** : une mémoire et des garde-fous simples ;
+   - **le kit de base** : une mémoire et des garde-fous simples. Le conseil par défaut, sous Linux ou Mac ;
+   - **une pièce** : un skill, un script ou une méthode copié dans son projet. Le meilleur choix si elle a déjà son installation, ou si elle est sous Windows (jamais essayé : à adapter) ;
    - **l'assistant complet** : tout, sur un ordinateur Linux qui reste allumé.
 
    Le kit et l'assistant complet sont deux installations séparées : l'un ou l'autre.

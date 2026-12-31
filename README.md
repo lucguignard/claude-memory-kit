@@ -1,71 +1,26 @@
 <p align="center"><img src="assets/notebook.svg" alt="claude-memory-kit — the assistant I built for myself, because I was tired of repeating myself" width="100%"></p>
 
-<p align="center"><i>MIT license · bash, git, jq · <a href="README.fr.md">version française</a></i></p>
+<p align="center"><b>Does Claude start from scratch every session? This kit gives it a memory, in files you can read and correct.</b></p>
 
-<p align="center"><a href="#tools"><b>All the tools</b></a> · <a href="#claude"><b>Give this link to your Claude</b></a> · <a href="#install"><b>Install</b></a></p>
+<p align="center">I'm Luc. I'm not a developer, I work in marketing.<br>I built this assistant for myself with Claude Code, and I share all of it: the memory, the guards and the tools.</p>
+
+<p align="center"><a href="#start"><b>Where to start</b></a> · <a href="#claude"><b>Give this link to your Claude</b></a> · <a href="#tools"><b>All the tools</b></a></p>
+
+<p align="center"><i>MIT license · bash, git, jq · <a href="README.fr.md">version française</a></i></p>
 
 ---
 
-## Hi, I'm Luc
+## What it changes
 
-I'm not a developer. I work in marketing: product ranges, catalogs, social media, customer emails, that kind of stuff. I'm French, so sorry in advance for my English.
+**Before**: you explain your tone, your rules and your projects again in every new session.
 
-A while ago I started using Claude Code as my daily assistant, for work and for personal stuff. And one thing drove me crazy: every new session, it forgot everything. My tone, my rules, my projects, the mistakes I had already corrected the day before. I was repeating myself all day.
-
-So I built something for myself. Well, to be honest, Claude wrote the code. I explained what I wanted, tested everything, and complained a lot when it didn't work.
-
-This repo is the cleaned-up version of that setup. Nothing personal or work-related in it, just the mechanics.
-
-## How I work with it
-
-I just talk to Claude, like I would with a colleague. When something annoys me, I say it once:
+**After**: you say it once.
 
 > "Stop asking me 'do you want me to…'. If it's safe, just do it."
 
-Claude writes it down right away in a small notes file, with the date, and tells me in one line. Next session, the rule is loaded before I even type. If I have to correct the same thing twice, it becomes a permanent rule. That's the deal.
+Claude writes it down right away in a small notes file, with the date, and tells you in one line. Next session, the rule is loaded before you even type. If the same thing has to be corrected twice, it becomes a permanent rule.
 
-Then the part I like the most:
-
-- **At 5am**, while I sleep, it re-reads the conversations of the day before. A bit like a coach watching the game replay: where I got annoyed, what I had to explain twice, what it asked me for nothing. It fixes its own notes, and if a small tool was missing, it builds it, checks it, and undoes everything if something breaks.
-- **At 6am**, it looks for 5 skills, plugins or tricks that would have helped with what I *actually* did yesterday. Real sources only. If one looks good, one command installs it.
-- **When I open Claude in the morning**, all of that is already loaded. I just start working.
-
-It runs on an old Thinkpad at home that stays on all the time. The night part is optional: the rest works on any computer.
-
-This is what the start of a session looks like:
-
-```
-Today: 2026-11-23
-# Memory index
-## Where to find what
-| I am looking for… | Note |
-| How to answer: tone, length, habits | preferences.md |
-| Projects and deadlines              | projects.md    |
-…
-User preferences (apply from the first reply):
-- Answers: short and precise; the result first, the explanation after.
-- Never ask "do you want me to…" for a safe, reversible action: do it. (2026-11-20, audit)
-Last audit (memory/audit/2026-11-22.md):
-Summary: 2 rules · 1 fact · 1 tooling need — stop re-asking for info already in notes
-Today's radar (memory/radar/2026-11-23.md):
-Summary: 1. PDF table extraction skill · 2. Calendar MCP server · …
-```
-*(Real output of `scripts/startup.sh`; the preference, audit and radar lines are illustrative.)*
-
-## How I built it
-
-Step by step, one worry at a time. Each piece of the kit answers a question I asked myself while using it:
-
-- *What if I paste an API key by mistake?* → a filter blocks the save if a password, a key, an IBAN or a card number slips in, and I get a warning the moment I paste one.
-- *What if a web page tells Claude to send my files somewhere?* → once it has read something from outside, it has to ask me before sending, publishing or deleting anything.
-- *What if the night jobs break my setup while I sleep?* → they run with a strict list of allowed tools, can't touch their own rules, and anything touching Claude's settings waits for my OK.
-- *Why does coming back to a long conversation after a break cost so much?* → I get a warning and a suggestion to start fresh.
-
-Everything is plain Markdown in a git folder. I can open any note, change it, or go back in time. No database, no account, no cloud service.
-
-## How it can help you
-
-If you use Claude Code for your day-to-day work, and not only for coding, I think it can save you the same frustration. Marketing, operations, consulting, research, freelancing… if you spend your day explaining things to Claude, this is for you.
+Marketing, operations, consulting, research, freelancing… if you spend your day explaining things to Claude, this is for you.
 
 What you get, concretely:
 
@@ -73,77 +28,97 @@ What you get, concretely:
 - **Rules that stick** — Every correction becomes a dated rule. Twice the same mistake = permanent rule.
 - **A nightly review** — Catches what you didn't flag, fixes the notes, builds what was missing.
 - **A morning radar** — 5 tools matched to your real day, one command to install.
-- **Tools** — A project lead that takes over any creation, and what it needs to write, print, film, count and check. [All sorted right below](#tools).
+- **Tools** — A project lead that takes over any creation, and what it needs to write, print, film, count and check. [All sorted further down](#tools).
 - **Guardrails** — Secret filter, protection against instructions hidden in web pages, cost warning.
+
+<a id="start"></a>
+
+## Where to start
+
+| You want… | Take | You need |
+|---|---|---|
+| **To stop repeating yourself** (where I'd start) | [The base kit](#install): a memory and simple guards, in English | Linux or a Mac |
+| **Just one tool** | [A piece of the catalogue](#tools), copied into your project | Depends on the tool |
+| **Everything I use** | [The complete assistant](#complete), in French: the memory, the tools, the apps, the night jobs | A Linux computer that stays on |
+
+The base kit and the complete assistant are two separate installs: pick one or the other. Nothing has been tried on Windows.
+
+## Try it
+
+<a id="claude"></a>
+
+### The easiest way: give this link to your Claude
+
+You don't have to read it all. Paste this into Claude Code:
+
+```text
+Read https://github.com/lucguignard/claude-memory-kit and its CLAUDE.md file.
+Ask me what I want to do, then suggest the tools that would help.
+Don't install anything without my OK.
+```
+
+<a id="install"></a>
+
+### Install the base kit
+
+```bash
+git clone https://github.com/lucguignard/claude-memory-kit.git
+cd claude-memory-kit && ./install.sh ~/assistant
+cd ~/assistant && claude
+```
+
+(The installer never overwrites an existing file.) Then introduce yourself to Claude, like you would to a new assistant: what you do, how you like answers, what annoys you. It fills in the notes for you.
+
+The first time, Claude Code asks you to trust the folder's hooks: read `.claude/settings.json` (it only calls the scripts in `scripts/`), then accept.
+
+You need Claude Code, bash, git and jq (`brew install jq` on a Mac).
+
+<a id="complete"></a>
+
+### Install the complete assistant (in French)
+
+The [`assistant-complet/`](assistant-complet/LISEZMOI.md) folder is a cleaned copy of everything I run: the rules, 24 skills, the guards, 9 apps (control center, voice, groceries and menus, tournament, music studio…), waking the PC remotely, backups, and notes on how we built it.
+
+```bash
+git clone https://github.com/lucguignard/claude-memory-kit.git
+bash claude-memory-kit/assistant-complet/installe.sh
+```
+
+## Can you trust it?
+
+**What protects you**
+
+- *What if I paste an API key by mistake?* → a filter blocks the save if a password, a key, an IBAN or a card number slips in, and I get a warning the moment I paste one.
+- *What if a web page tells Claude to send my files somewhere?* → once it has read something from outside, it has to ask me before sending, publishing or deleting anything.
+- *What if the night jobs break my setup while I sleep?* → they run with a strict list of allowed tools, can't touch their own rules, and anything touching Claude's settings waits for my OK.
+- *And where do my notes go?* → they stay in a local folder, in plain Markdown, tracked by git: you can open any note, change it, or go back in time. No database, no account. Only what Claude Code already sends leaves your machine, plus optional phone alerts (through [ntfy](https://ntfy.sh)) with generic text, never the conversation.
+
+**The limits, honestly**
+
+- I use it every day on Linux. The base kit was tested once on a Mac (install and hooks), not the night jobs. The complete assistant has only been tried on Linux.
+- The night jobs need a computer that is on (and awake) at night, and they use your Claude subscription like a normal session. They run on Sonnet by default to keep it reasonable, and you can skip them completely.
+- The guards stop common mistakes, not everything. The secret filter is a safety net, not a guarantee: keep your real passwords in a password manager.
+- It's my first open source project. Be kind, but be honest.
+
+The full safety model is [further down](#under-the-hood).
 
 <a id="tools"></a>
 
-## All the tools, by use
+## The tools
 
-Open a theme to see its tools; each name links to the file. The last two themes stand apart; the rest comes from the complete assistant, which is written in French (your Claude can translate it).
-
-<a id="area-piloter"></a>
-<details>
-<summary><b>Run and decide</b> (5): Start a job, frame a vague idea, make a call, pick up where you left off.</summary>
+**Five to start with** (in English, from the base kit)
 
 | Tool | What it does |
 |---|---|
-| [chef-de-projet](assistant-complet/.claude/skills/chef-de-projet/SKILL.md) | Takes over any creation from request to delivery: frames it, splits it, picks the right skills, checks, delivers. |
-| [interview-me](assistant-complet/.claude/skills/interview-me/SKILL.md) | Frames a vague request, one question at a time. |
-| [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | Several personas (strategist, finance, customer, devil's advocate…) think separately, then a chair decides. |
-| [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | 10 to 12 fictional customers react to your idea: scored verdict, weakest assumption, a real test to run within 48 hours. |
-| [reprise](assistant-complet/.claude/skills/reprise/SKILL.md), [reprise.sh](assistant-complet/scripts/reprise.sh) | Resumes ongoing work without re-reading the whole conversation. |
+| [project-lead](template/.claude/skills/project-lead/SKILL.md) | Takes over any creation, from the order to the delivery. |
+| [interview-me](template/.claude/skills/interview-me/SKILL.md) | Frames a vague request, one question at a time. |
+| [test-my-idea](template/.claude/skills/test-my-idea/SKILL.md) | 10 to 12 fictional customers react to your idea, with a real-world test to run within 48 h. |
+| [check-render](template/.claude/skills/check-render/SKILL.md) | Looks at a PDF or a web page screen by screen and lists the flaws. |
+| [guard-injection.sh](template/scripts/guard-injection.sh) | After reading outside content, asks for your OK before sending or deleting. |
 
-</details>
+**The whole catalogue, by use**
 
-<a id="area-agents"></a>
-<details>
-<summary><b>Agents</b> (18): Claudes with one mission and limited tools: called on demand, on a schedule, several at once, or behind an app.</summary>
-
-**On demand, during a conversation.** To take just one: copy its file into your project's `.claude/agents/` folder.
-
-| Tool | What it does |
-|---|---|
-| [lecteur](assistant-complet/.claude/agents/lecteur.md) | Reads long documents and returns only what matters. |
-| [redacteur](assistant-complet/.claude/agents/redacteur.md) | Writes one batch of text from a complete brief. |
-| [controleur](assistant-complet/.claude/agents/controleur.md) | Redoes the totals from the source files, without seeing the first calculation. |
-
-**On a schedule, without you.** Optional, uses your subscription.
-
-| Tool | What it does |
-|---|---|
-| [audit.sh](assistant-complet/scripts/audit.sh), [audit-prompt.md](assistant-complet/scripts/audit-prompt.md) | 5 am: re-reads yesterday's conversations and fixes its notes. |
-| [outillage.sh](assistant-complet/scripts/outillage.sh), [outillage-prompt.md](assistant-complet/scripts/outillage-prompt.md) | Builds the missing tool, checks it, undoes everything if it breaks. |
-| [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 am: looks for what would have helped you yesterday. |
-| [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installs one of the suggestions when you tap the button. |
-| [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7:30 am on workdays: an email with the state of your projects and one idea. |
-| [equipe](assistant-complet/outils/equipe/LISEZMOI.md), [equipe.sh](assistant-complet/outils/equipe/equipe.sh) | A team of your own: one agent per role, in turn, each reading the previous one's work, then a single report. Three sample roles to replace (in French). |
-| [crontab.exemple](assistant-complet/outils/crontab.exemple) | The schedule of all these jobs, ready to copy. |
-
-**Started by a skill**, several at once or apart from the conversation. These skills are also listed under their own theme.
-
-| Tool | What it does |
-|---|---|
-| [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | One agent per persona (strategist, finance, customer, devil's advocate…), then a chair decides. |
-| [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | In full mode, three agents play the fictional customers. In quick mode, Claude plays the whole panel alone. |
-| [lecture-catalogue](assistant-complet/.claude/skills/lecture-catalogue/SKILL.md) | A separate agent reads the catalogue and returns only the table of references. |
-| [verifie-rendu](assistant-complet/.claude/skills/verifie-rendu/SKILL.md) | A separate agent looks at the finished document and lists the flaws. |
-
-**Behind an app.** Details in the apps theme.
-
-| Tool | What it does |
-|---|---|
-| [aujourdhui](assistant-complet/applis/aujourdhui/LISEZMOI.md) | You dictate a note, an agent works out what you mean, files it in your notes and reports back. |
-| [centre](assistant-complet/applis/centre/LISEZMOI.md) | You type a request, an agent works on the server. |
-| [vocal](assistant-complet/applis/vocal/LISEZMOI.md) | A Claude that stays open and answers by voice. |
-
-**In English, in the base kit.**
-
-| Tool | What it does |
-|---|---|
-| [reader](template/.claude/agents/reader.md), [writer](template/.claude/agents/writer.md), [checker](template/.claude/agents/checker.md), [nightly-audit.sh](template/scripts/nightly-audit.sh), [self-tooling.sh](template/scripts/self-tooling.sh), [radar.sh](template/scripts/radar.sh), [radar-install.sh](template/scripts/radar-install.sh) | Read, write, check; nightly review, self-tooling, morning radar. |
-
-</details>
+From the most common to the most specialised. Open a theme to see its tools; each name links to the file. The last two themes stand apart; the rest comes from the complete assistant, which is written in French (your Claude can translate it).
 
 <a id="area-memoire"></a>
 <details>
@@ -160,6 +135,20 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [alias-ssh.sh](assistant-complet/scripts/alias-ssh.sh) | Reminds the session of your machines' names. |
 | [trace-session.sh](assistant-complet/scripts/trace-session.sh) | Logs each session end, for the nightly audit. |
 | [sessions-cheres.py](assistant-complet/scripts/sessions-cheres.py) | Spots abnormally heavy conversations. |
+
+</details>
+
+<a id="area-piloter"></a>
+<details>
+<summary><b>Run and decide</b> (5): Start a job, frame a vague idea, make a call, pick up where you left off.</summary>
+
+| Tool | What it does |
+|---|---|
+| [chef-de-projet](assistant-complet/.claude/skills/chef-de-projet/SKILL.md) | Takes over any creation from request to delivery: frames it, splits it, picks the right skills, checks, delivers. |
+| [interview-me](assistant-complet/.claude/skills/interview-me/SKILL.md) | Frames a vague request, one question at a time. |
+| [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | Several personas (strategist, finance, customer, devil's advocate…) think separately, then a chair decides. |
+| [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | 10 to 12 fictional customers react to your idea: scored verdict, weakest assumption, a real test to run within 48 hours. |
+| [reprise](assistant-complet/.claude/skills/reprise/SKILL.md), [reprise.sh](assistant-complet/scripts/reprise.sh) | Resumes ongoing work without re-reading the whole conversation. |
 
 </details>
 
@@ -189,23 +178,6 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [pose-logo](assistant-complet/.claude/skills/pose-logo/SKILL.md), [pose_logo.py](assistant-complet/.claude/skills/pose-logo/pose_logo.py) | Puts the real logo on an AI-made visual, in the right perspective. |
 | [detourage](assistant-complet/.claude/skills/detourage/SKILL.md), [detourer.py](assistant-complet/scripts/detourer.py) | Removes a photo's background, on your machine, no account. |
 | [image-enhancer](assistant-complet/.claude/skills/image-enhancer/SKILL.md) | Checks and improves an image's sharpness and resolution. |
-
-</details>
-
-<a id="area-video"></a>
-<details>
-<summary><b>Video, 3D, music</b> (8): Make a product film, cut it to music, publish it.</summary>
-
-| Tool | What it does |
-|---|---|
-| [rendu-3d](assistant-complet/.claude/skills/rendu-3d/SKILL.md), [reference-video.md](assistant-complet/.claude/skills/rendu-3d/reference-video.md) | 3D model, image or film of a product in Blender, from photos. |
-| [montage.py](assistant-complet/.claude/skills/rendu-3d/montage/montage.py), [plans.exemple.json](assistant-complet/.claude/skills/rendu-3d/montage/plans.exemple.json) | Edits rendered frames into a film, with transitions, titles and callouts. |
-| [musique.py](assistant-complet/.claude/skills/rendu-3d/montage/musique.py) | Generates original music timed to the film's cuts. |
-| [film.ps1](assistant-complet/.claude/skills/rendu-3d/windows/film.ps1), [lance.ps1](assistant-complet/.claude/skills/rendu-3d/windows/lance.ps1), [suivi.ps1](assistant-complet/.claude/skills/rendu-3d/windows/suivi.ps1) | Runs and follows a render on a Windows PC from the server. |
-| [biblio-blender.py](assistant-complet/scripts/biblio-blender.py) | Turns parts of a Blender scene into a reusable library. |
-| [scene-plan.py](assistant-complet/scripts/scene-plan.py) | Reads a large Blender script piece by piece. |
-| [calage-musique](assistant-complet/.claude/skills/calage-musique/SKILL.md), [calage.py](assistant-complet/.claude/skills/calage-musique/calage.py) | Aligns a film's cuts to the beat, then checks. |
-| [diffusion-video-courte](assistant-complet/.claude/skills/diffusion-video-courte/SKILL.md) | Prepares a finished video for Reels, TikTok, Shorts and LinkedIn. |
 
 </details>
 
@@ -263,6 +235,90 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [garde-pptx.sh](assistant-complet/scripts/garde-pptx.sh) | Checks any PowerPoint as soon as it is created or changed. |
 | [garde-capture.sh](assistant-complet/scripts/garde-capture.sh), [garde-playwright.sh](assistant-complet/scripts/garde-playwright.sh), [garde-pkill.sh](assistant-complet/scripts/garde-pkill.sh) | Avoid three technical mistakes that kept coming back. |
 | [teste-gardes.py](assistant-complet/scripts/teste-gardes.py) | Replays 84 known cases to check the guards still work. |
+
+</details>
+
+<a id="area-agents"></a>
+<details>
+<summary><b>Agents</b> (18): Claudes with one mission and limited tools: called on demand, on a schedule, several at once, or behind an app.</summary>
+
+**On demand, during a conversation.** To take just one: copy its file into your project's `.claude/agents/` folder.
+
+| Tool | What it does |
+|---|---|
+| [lecteur](assistant-complet/.claude/agents/lecteur.md) | Reads long documents and returns only what matters. |
+| [redacteur](assistant-complet/.claude/agents/redacteur.md) | Writes one batch of text from a complete brief. |
+| [controleur](assistant-complet/.claude/agents/controleur.md) | Redoes the totals from the source files, without seeing the first calculation. |
+
+**On a schedule, without you.** Optional, uses your subscription.
+
+| Tool | What it does |
+|---|---|
+| [audit.sh](assistant-complet/scripts/audit.sh), [audit-prompt.md](assistant-complet/scripts/audit-prompt.md) | 5 am: re-reads yesterday's conversations and fixes its notes. |
+| [outillage.sh](assistant-complet/scripts/outillage.sh), [outillage-prompt.md](assistant-complet/scripts/outillage-prompt.md) | Builds the missing tool, checks it, undoes everything if it breaks. |
+| [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 am: looks for what would have helped you yesterday. |
+| [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installs one of the suggestions when you tap the button. |
+| [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7:30 am on workdays: an email with the state of your projects and one idea. |
+| [equipe](assistant-complet/outils/equipe/LISEZMOI.md), [equipe.sh](assistant-complet/outils/equipe/equipe.sh) | A team of your own: one agent per role, in turn, each reading the previous one's work, then a single report. Three sample roles to replace (in French). |
+| [crontab.exemple](assistant-complet/outils/crontab.exemple) | The schedule of all these jobs, ready to copy. |
+
+**Started by a skill**, several at once or apart from the conversation. These skills are also listed under their own theme.
+
+| Tool | What it does |
+|---|---|
+| [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | One agent per persona (strategist, finance, customer, devil's advocate…), then a chair decides. |
+| [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | In full mode, three agents play the fictional customers. In quick mode, Claude plays the whole panel alone. |
+| [lecture-catalogue](assistant-complet/.claude/skills/lecture-catalogue/SKILL.md) | A separate agent reads the catalogue and returns only the table of references. |
+| [verifie-rendu](assistant-complet/.claude/skills/verifie-rendu/SKILL.md) | A separate agent looks at the finished document and lists the flaws. |
+
+**Behind an app.** Details in the apps theme.
+
+| Tool | What it does |
+|---|---|
+| [aujourdhui](assistant-complet/applis/aujourdhui/LISEZMOI.md) | You dictate a note, an agent works out what you mean, files it in your notes and reports back. |
+| [centre](assistant-complet/applis/centre/LISEZMOI.md) | You type a request, an agent works on the server. |
+| [vocal](assistant-complet/applis/vocal/LISEZMOI.md) | A Claude that stays open and answers by voice. |
+
+**In English, in the base kit.**
+
+| Tool | What it does |
+|---|---|
+| [reader](template/.claude/agents/reader.md), [writer](template/.claude/agents/writer.md), [checker](template/.claude/agents/checker.md), [nightly-audit.sh](template/scripts/nightly-audit.sh), [self-tooling.sh](template/scripts/self-tooling.sh), [radar.sh](template/scripts/radar.sh), [radar-install.sh](template/scripts/radar-install.sh) | Read, write, check; nightly review, self-tooling, morning radar. |
+
+</details>
+
+<a id="area-methodes"></a>
+<details>
+<summary><b>How-to notes</b> (9): What we learned, one note per topic, in French. Nothing to install.</summary>
+
+| Tool | What it does |
+|---|---|
+| [travailler-avec-claude](assistant-complet/methodes/travailler-avec-claude.md) | The habits that save time. |
+| [garde-fous](assistant-complet/methodes/garde-fous.md) | How the guards are built and how to write one. |
+| [taches-de-nuit](assistant-complet/methodes/taches-de-nuit.md) | Make the assistant work at night. |
+| [acces-a-distance](assistant-complet/methodes/acces-a-distance.md) | Reach your server from your phone. |
+| [reveil-du-pc](assistant-complet/methodes/reveil-du-pc.md) | Power on a PC remotely, settings included. |
+| [publier-une-page](assistant-complet/methodes/publier-une-page.md) | Put a page online from home. |
+| [sauvegardes](assistant-complet/methodes/sauvegardes.md) | Three levels of backup. |
+| [serveur-portable](assistant-complet/methodes/serveur-portable.md) | Turn an old laptop into a server. |
+| [outils-locaux](assistant-complet/methodes/outils-locaux.md) | Transcription, voice, images, video and 3D without an account. |
+
+</details>
+
+<a id="area-video"></a>
+<details>
+<summary><b>Video, 3D, music</b> (8): Make a product film, cut it to music, publish it.</summary>
+
+| Tool | What it does |
+|---|---|
+| [rendu-3d](assistant-complet/.claude/skills/rendu-3d/SKILL.md), [reference-video.md](assistant-complet/.claude/skills/rendu-3d/reference-video.md) | 3D model, image or film of a product in Blender, from photos. |
+| [montage.py](assistant-complet/.claude/skills/rendu-3d/montage/montage.py), [plans.exemple.json](assistant-complet/.claude/skills/rendu-3d/montage/plans.exemple.json) | Edits rendered frames into a film, with transitions, titles and callouts. |
+| [musique.py](assistant-complet/.claude/skills/rendu-3d/montage/musique.py) | Generates original music timed to the film's cuts. |
+| [film.ps1](assistant-complet/.claude/skills/rendu-3d/windows/film.ps1), [lance.ps1](assistant-complet/.claude/skills/rendu-3d/windows/lance.ps1), [suivi.ps1](assistant-complet/.claude/skills/rendu-3d/windows/suivi.ps1) | Runs and follows a render on a Windows PC from the server. |
+| [biblio-blender.py](assistant-complet/scripts/biblio-blender.py) | Turns parts of a Blender scene into a reusable library. |
+| [scene-plan.py](assistant-complet/scripts/scene-plan.py) | Reads a large Blender script piece by piece. |
+| [calage-musique](assistant-complet/.claude/skills/calage-musique/SKILL.md), [calage.py](assistant-complet/.claude/skills/calage-musique/calage.py) | Aligns a film's cuts to the beat, then checks. |
+| [diffusion-video-courte](assistant-complet/.claude/skills/diffusion-video-courte/SKILL.md) | Prepares a finished video for Reels, TikTok, Shorts and LinkedIn. |
 
 </details>
 
@@ -338,24 +394,6 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 
 </details>
 
-<a id="area-methodes"></a>
-<details>
-<summary><b>How-to notes</b> (9): What we learned, one note per topic, in French. Nothing to install.</summary>
-
-| Tool | What it does |
-|---|---|
-| [travailler-avec-claude](assistant-complet/methodes/travailler-avec-claude.md) | The habits that save time. |
-| [garde-fous](assistant-complet/methodes/garde-fous.md) | How the guards are built and how to write one. |
-| [taches-de-nuit](assistant-complet/methodes/taches-de-nuit.md) | Make the assistant work at night. |
-| [acces-a-distance](assistant-complet/methodes/acces-a-distance.md) | Reach your server from your phone. |
-| [reveil-du-pc](assistant-complet/methodes/reveil-du-pc.md) | Power on a PC remotely, settings included. |
-| [publier-une-page](assistant-complet/methodes/publier-une-page.md) | Put a page online from home. |
-| [sauvegardes](assistant-complet/methodes/sauvegardes.md) | Three levels of backup. |
-| [serveur-portable](assistant-complet/methodes/serveur-portable.md) | Turn an old laptop into a server. |
-| [outils-locaux](assistant-complet/methodes/outils-locaux.md) | Transcription, voice, images, video and 3D without an account. |
-
-</details>
-
 <a id="area-autres"></a>
 <details>
 <summary><b>Skills by other authors</b> (10): I use them too, they are not copied here: install them from their source.</summary>
@@ -395,56 +433,46 @@ Details: [docs/tools.md](docs/tools.md).
 
 </details>
 
-<a id="claude"></a>
+## My story
 
-## Give this link to your Claude
+A while ago I started using Claude Code as my daily assistant, for work (product ranges, catalogs, social media, customer emails) and for personal stuff. And one thing drove me crazy: every new session, it forgot everything. My tone, my rules, my projects, the mistakes I had already corrected the day before. I was repeating myself all day.
 
-You don't have to read it all. Paste this into Claude Code:
+So I built something for myself. Well, to be honest, Claude wrote the code. I explained what I wanted, tested everything, and complained a lot when it didn't work. We built it step by step, one worry at a time. Even long conversations: coming back to one after a break costs a lot, so I get a warning and a suggestion to start fresh.
 
-```text
-Read https://github.com/lucguignard/claude-memory-kit and its CLAUDE.md file.
-Ask me what I want to do, then suggest the tools that would help.
-Don't install anything without my OK.
-```
+Then the part I like the most:
 
-You can take a single piece, the base kit or the complete assistant.
+- **At 5am**, while I sleep, it re-reads the conversations of the day before. A bit like a coach watching the game replay: where I got annoyed, what I had to explain twice, what it asked me for nothing. It fixes its own notes, and if a small tool was missing, it builds it, checks it, and undoes everything if something breaks.
+- **At 6am**, it looks for 5 skills, plugins or tricks that would have helped with what I *actually* did yesterday. Real sources only. If one looks good, one command installs it.
+- **When I open Claude in the morning**, all of that is already loaded. I just start working.
 
-<a id="install"></a>
+It runs on an old laptop at home that stays on all the time. The night part is optional: the rest works without it.
 
-## The complete assistant (in French)
-
-The kit below is the short version. The [`assistant-complet/`](assistant-complet/LISEZMOI.md) folder is a cleaned copy of everything else I run: the rules, 24 skills, the guards, 9 apps (control center, voice, groceries and menus, tournament, music studio…), waking the PC remotely, backups, and notes on how we built it. It is written in French and needs a Linux computer that stays on.
-
-```bash
-git clone https://github.com/lucguignard/claude-memory-kit.git
-bash claude-memory-kit/assistant-complet/installe.sh
-```
-
-Pick one or the other: they are two separate installs.
-
-## Try the base kit
-
-```bash
-git clone https://github.com/lucguignard/claude-memory-kit.git
-cd claude-memory-kit && ./install.sh ~/assistant
-cd ~/assistant && claude
-```
-
-(The installer never overwrites an existing file.) Then introduce yourself to Claude, like you would to a new assistant: what you do, how you like answers, what annoys you. It fills in the notes for you.
-
-The first time, Claude Code asks you to trust the folder's hooks: read `.claude/settings.json` (it only calls the scripts in `scripts/`), then accept.
-
-You need Claude Code, bash, git and jq (`brew install jq` on a Mac).
-
-## Being honest about the limits
-
-- I use it every day on Linux. The base kit was tested once on a Mac (install and hooks), not the night jobs. The complete assistant has only been tried on Linux.
-- The night jobs need a computer that is on (and awake) at night, and they use your Claude subscription like a normal session. They run on Sonnet by default to keep it reasonable, and you can skip them completely.
-- Your notes stay in a local folder. Only what Claude Code already sends leaves your machine, plus optional phone alerts (through [ntfy](https://ntfy.sh)) with generic text, never the conversation.
-- The secret filter is a safety net, not a guarantee. Keep your real passwords in a password manager.
-- It's my first open source project. Be kind, but be honest.
+This repo is the cleaned-up version of that setup. Nothing personal or work-related in it, just the mechanics. I'm French, so sorry for my English.
 
 ## Under the hood
+
+<details>
+<summary><b>What the start of a session looks like</b></summary>
+
+```
+Today: 2026-11-23
+# Memory index
+## Where to find what
+| I am looking for… | Note |
+| How to answer: tone, length, habits | preferences.md |
+| Projects and deadlines              | projects.md    |
+…
+User preferences (apply from the first reply):
+- Answers: short and precise; the result first, the explanation after.
+- Never ask "do you want me to…" for a safe, reversible action: do it. (2026-11-20, audit)
+Last audit (memory/audit/2026-11-22.md):
+Summary: 2 rules · 1 fact · 1 tooling need — stop re-asking for info already in notes
+Today's radar (memory/radar/2026-11-23.md):
+Summary: 1. PDF table extraction skill · 2. Calendar MCP server · …
+```
+*(Real output of `scripts/startup.sh`; the preference, audit and radar lines are illustrative.)*
+
+</details>
 
 <details>
 <summary><b>Everything in the kit</b></summary>
@@ -521,7 +549,6 @@ your-folder/
 ```
 
 </details>
-
 
 ## Talk to me
 

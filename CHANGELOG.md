@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- READMEs reordered around the visitor's questions: what it changes, where to start (one recommended path), trying it, trust and limits side by side, five tools to start with, then the full catalogue (unchanged, reordered) and the story. Old anchors still work. Root `CLAUDE.md` now recommends the base kit first.
+
 ## 0.3.2 — 2026-12-31
 - **Security fix, please update** if you use the control centre (`assistant-complet/applis/centre`): the one-time login code made by `outils/liens/centre-code.sh` had only 6 digits, and the centre does not limit attempts, so it could be guessed during its one-hour life if the centre is reachable from the internet. It is now 32 random characters. Nothing else to change; the link works as before.
 
