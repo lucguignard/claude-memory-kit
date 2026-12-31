@@ -84,7 +84,7 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 
 <a id="area-piloter"></a>
 <details>
-<summary><b>Run and decide</b> (7): Start a job, frame a vague idea, make a call, pick up where you left off.</summary>
+<summary><b>Run and decide</b> (5): Start a job, frame a vague idea, make a call, pick up where you left off.</summary>
 
 | Tool | What it does |
 |---|---|
@@ -93,8 +93,54 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | Several personas (strategist, finance, customer, devil's advocate…) think separately, then a chair decides. |
 | [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | 10 to 12 fictional customers react to your idea: scored verdict, weakest assumption, a real test to run within 48 hours. |
 | [reprise](assistant-complet/.claude/skills/reprise/SKILL.md), [reprise.sh](assistant-complet/scripts/reprise.sh) | Resumes ongoing work without re-reading the whole conversation. |
-| [redacteur](assistant-complet/.claude/agents/redacteur.md) | Agent that writes one batch of text from a complete brief. |
-| [lecteur](assistant-complet/.claude/agents/lecteur.md) | Agent that reads long documents and returns only what matters. |
+
+</details>
+
+<a id="area-agents"></a>
+<details>
+<summary><b>Agents</b> (17): Claudes with one mission and limited tools: called on demand, on a schedule, several at once, or behind an app.</summary>
+
+**On demand, during a conversation.** To take just one: copy its file into your project's `.claude/agents/` folder.
+
+| Tool | What it does |
+|---|---|
+| [lecteur](assistant-complet/.claude/agents/lecteur.md) | Reads long documents and returns only what matters. |
+| [redacteur](assistant-complet/.claude/agents/redacteur.md) | Writes one batch of text from a complete brief. |
+| [controleur](assistant-complet/.claude/agents/controleur.md) | Redoes the totals from the source files, without seeing the first calculation. |
+
+**On a schedule, without you.** Optional, uses your subscription.
+
+| Tool | What it does |
+|---|---|
+| [audit.sh](assistant-complet/scripts/audit.sh), [audit-prompt.md](assistant-complet/scripts/audit-prompt.md) | 5 am: re-reads yesterday's conversations and fixes its notes. |
+| [outillage.sh](assistant-complet/scripts/outillage.sh), [outillage-prompt.md](assistant-complet/scripts/outillage-prompt.md) | Builds the missing tool, checks it, undoes everything if it breaks. |
+| [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 am: looks for what would have helped you yesterday. |
+| [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installs one of the suggestions when you tap the button. |
+| [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7:30 am on workdays: an email with the state of your projects and one idea. |
+| [crontab.exemple](assistant-complet/outils/crontab.exemple) | The schedule of all these jobs, ready to copy. |
+
+**Started by a skill**, several at once or apart from the conversation. These skills are also listed under their own theme.
+
+| Tool | What it does |
+|---|---|
+| [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | One agent per persona (strategist, finance, customer, devil's advocate…), then a chair decides. |
+| [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | In full mode, three agents play the fictional customers. In quick mode, Claude plays the whole panel alone. |
+| [lecture-catalogue](assistant-complet/.claude/skills/lecture-catalogue/SKILL.md) | A separate agent reads the catalogue and returns only the table of references. |
+| [verifie-rendu](assistant-complet/.claude/skills/verifie-rendu/SKILL.md) | A separate agent looks at the finished document and lists the flaws. |
+
+**Behind an app.** Details in the apps theme.
+
+| Tool | What it does |
+|---|---|
+| [aujourdhui](assistant-complet/applis/aujourdhui/LISEZMOI.md) | You dictate a note, an agent works out what you mean, files it in your notes and reports back. |
+| [centre](assistant-complet/applis/centre/LISEZMOI.md) | You type a request, an agent works on the server. |
+| [vocal](assistant-complet/applis/vocal/LISEZMOI.md) | A Claude that stays open and answers by voice. |
+
+**In English, in the base kit.**
+
+| Tool | What it does |
+|---|---|
+| [reader](template/.claude/agents/reader.md), [writer](template/.claude/agents/writer.md), [checker](template/.claude/agents/checker.md), [nightly-audit.sh](template/scripts/nightly-audit.sh), [self-tooling.sh](template/scripts/self-tooling.sh), [radar.sh](template/scripts/radar.sh), [radar-install.sh](template/scripts/radar-install.sh) | Read, write, check; nightly review, self-tooling, morning radar. |
 
 </details>
 
@@ -164,7 +210,7 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 
 <a id="area-chiffres"></a>
 <details>
-<summary><b>Numbers and documents</b> (7): Check a spreadsheet, compare two files, redo the same report every month.</summary>
+<summary><b>Numbers and documents</b> (6): Check a spreadsheet, compare two files, redo the same report every month.</summary>
 
 | Tool | What it does |
 |---|---|
@@ -174,7 +220,6 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [metrics-review](assistant-complet/.claude/skills/metrics-review/SKILL.md) | Turns figures into a table: value, change, target, status. |
 | [report-builder](assistant-complet/.claude/skills/report-builder/SKILL.md) | Makes a recurring report replayable with the new export. |
 | [lecture-catalogue](assistant-complet/.claude/skills/lecture-catalogue/SKILL.md) | Reads a PDF catalogue and extracts a table of references. |
-| [controleur](assistant-complet/.claude/agents/controleur.md) | Agent that redoes the totals without seeing the first calculation. |
 
 </details>
 
@@ -217,21 +262,6 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [garde-pptx.sh](assistant-complet/scripts/garde-pptx.sh) | Checks any PowerPoint as soon as it is created or changed. |
 | [garde-capture.sh](assistant-complet/scripts/garde-capture.sh), [garde-playwright.sh](assistant-complet/scripts/garde-playwright.sh), [garde-pkill.sh](assistant-complet/scripts/garde-pkill.sh) | Avoid three technical mistakes that kept coming back. |
 | [teste-gardes.py](assistant-complet/scripts/teste-gardes.py) | Replays 84 known cases to check the guards still work. |
-
-</details>
-
-<a id="area-nuit"></a>
-<details>
-<summary><b>Night and morning</b> (6): What the assistant does alone while you sleep. Optional, uses your subscription.</summary>
-
-| Tool | What it does |
-|---|---|
-| [audit.sh](assistant-complet/scripts/audit.sh), [audit-prompt.md](assistant-complet/scripts/audit-prompt.md) | 5 am: re-reads yesterday's conversations and fixes its notes. |
-| [outillage.sh](assistant-complet/scripts/outillage.sh), [outillage-prompt.md](assistant-complet/scripts/outillage-prompt.md) | Builds the missing tool, checks it, undoes everything if it breaks. |
-| [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 am: looks for what would have helped you yesterday. |
-| [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installs one of the suggestions when you tap the button. |
-| [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7:30 am on workdays: an email with the state of your projects and one idea. |
-| [crontab.exemple](assistant-complet/outils/crontab.exemple) | The schedule of all these jobs, ready to copy. |
 
 </details>
 

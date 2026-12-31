@@ -62,7 +62,7 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 
 <a id="pole-piloter"></a>
 <details>
-<summary><b>Piloter et décider</b> (7) : Lancer un travail, cadrer une idée floue, trancher, reprendre où on en était.</summary>
+<summary><b>Piloter et décider</b> (5) : Lancer un travail, cadrer une idée floue, trancher, reprendre où on en était.</summary>
 
 | Outil | À quoi ça sert |
 |---|---|
@@ -71,8 +71,54 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 | [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | Plusieurs personnages (stratège, financier, client, avocat du diable…) réfléchissent chacun de leur côté, puis un président tranche. |
 | [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | 10 à 12 clients fictifs réagissent à ton idée : verdict noté, point le plus fragile, test réel à faire en 48 h. |
 | [reprise](assistant-complet/.claude/skills/reprise/SKILL.md), [reprise.sh](assistant-complet/scripts/reprise.sh) | Reprend un travail en cours sans relire toute la conversation. |
-| [redacteur](assistant-complet/.claude/agents/redacteur.md) | Agent qui rédige un lot de texte à partir d'un brief complet. |
-| [lecteur](assistant-complet/.claude/agents/lecteur.md) | Agent qui lit les documents longs et n'en rend que l'essentiel. |
+
+</details>
+
+<a id="pole-agents"></a>
+<details>
+<summary><b>Agents</b> (17) : Des Claude avec une mission et des outils limités : appelés à la demande, à heure fixe, à plusieurs, ou derrière une appli.</summary>
+
+**À la demande, pendant une conversation.** Pour en prendre un seul : copie son fichier dans le dossier `.claude/agents/` de ton projet.
+
+| Outil | À quoi ça sert |
+|---|---|
+| [lecteur](assistant-complet/.claude/agents/lecteur.md) | Lit les documents longs et n'en rend que l'essentiel. |
+| [redacteur](assistant-complet/.claude/agents/redacteur.md) | Rédige un lot de texte à partir d'un brief complet. |
+| [controleur](assistant-complet/.claude/agents/controleur.md) | Refait les totaux depuis les fichiers sources, sans voir le premier calcul. |
+
+**À heure fixe, sans toi.** Facultatif, consomme ton abonnement.
+
+| Outil | À quoi ça sert |
+|---|---|
+| [audit.sh](assistant-complet/scripts/audit.sh), [audit-prompt.md](assistant-complet/scripts/audit-prompt.md) | 5 h : relit les conversations de la veille et corrige ses notes. |
+| [outillage.sh](assistant-complet/scripts/outillage.sh), [outillage-prompt.md](assistant-complet/scripts/outillage-prompt.md) | Construit l'outil qui manquait, le vérifie, annule tout si ça casse. |
+| [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 h : cherche ce qui t'aurait aidé la veille. |
+| [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installe une proposition de la veille quand tu touches le bouton. |
+| [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7 h 30, jours ouvrés : un mail avec l'état de tes dossiers et une idée. |
+| [crontab.exemple](assistant-complet/outils/crontab.exemple) | Les horaires de toutes ces tâches, à copier. |
+
+**Lancés par un skill**, à plusieurs ou à part de la conversation. Ces skills sont aussi rangés dans leur thème.
+
+| Outil | À quoi ça sert |
+|---|---|
+| [appelle-les-sages](assistant-complet/.claude/skills/appelle-les-sages/SKILL.md) | Un agent par personnage (stratège, financier, client, avocat du diable…), puis un président tranche. |
+| [teste-mon-idee](assistant-complet/.claude/skills/teste-mon-idee/SKILL.md) | En mode complet, trois agents jouent les clients fictifs. En mode rapide, Claude joue tout le panel seul. |
+| [lecture-catalogue](assistant-complet/.claude/skills/lecture-catalogue/SKILL.md) | Un agent à part lit le catalogue et ne rend que le tableau des références. |
+| [verifie-rendu](assistant-complet/.claude/skills/verifie-rendu/SKILL.md) | Un agent à part regarde le document fini et liste les défauts. |
+
+**Derrière une appli.** Détail dans le thème des applis.
+
+| Outil | À quoi ça sert |
+|---|---|
+| [aujourdhui](assistant-complet/applis/aujourdhui/LISEZMOI.md) | Tu dictes une note, un agent la comprend, range l'information dans tes fiches et te rend compte. |
+| [centre](assistant-complet/applis/centre/LISEZMOI.md) | Tu tapes une demande, un agent travaille sur le serveur. |
+| [vocal](assistant-complet/applis/vocal/LISEZMOI.md) | Un Claude qui reste ouvert et répond à la voix. |
+
+**En anglais, dans le kit de base.**
+
+| Outil | À quoi ça sert |
+|---|---|
+| [reader](template/.claude/agents/reader.md), [writer](template/.claude/agents/writer.md), [checker](template/.claude/agents/checker.md), [nightly-audit.sh](template/scripts/nightly-audit.sh), [self-tooling.sh](template/scripts/self-tooling.sh), [radar.sh](template/scripts/radar.sh), [radar-install.sh](template/scripts/radar-install.sh) | Lire, rédiger, contrôler ; relecture de nuit, outillage, radar du matin. |
 
 </details>
 
@@ -142,7 +188,7 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 
 <a id="pole-chiffres"></a>
 <details>
-<summary><b>Chiffres et documents</b> (7) : Contrôler un Excel, comparer deux fichiers, refaire le même rapport chaque mois.</summary>
+<summary><b>Chiffres et documents</b> (6) : Contrôler un Excel, comparer deux fichiers, refaire le même rapport chaque mois.</summary>
 
 | Outil | À quoi ça sert |
 |---|---|
@@ -152,7 +198,6 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 | [metrics-review](assistant-complet/.claude/skills/metrics-review/SKILL.md) | Transforme des chiffres en tableau : valeur, évolution, objectif, statut. |
 | [report-builder](assistant-complet/.claude/skills/report-builder/SKILL.md) | Rend un rapport récurrent rejouable avec le nouvel export. |
 | [lecture-catalogue](assistant-complet/.claude/skills/lecture-catalogue/SKILL.md) | Lit un catalogue PDF et en tire un tableau de références. |
-| [controleur](assistant-complet/.claude/agents/controleur.md) | Agent qui refait les totaux sans voir le premier calcul. |
 
 </details>
 
@@ -195,21 +240,6 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 | [garde-pptx.sh](assistant-complet/scripts/garde-pptx.sh) | Contrôle tout PowerPoint dès qu'il est créé ou modifié. |
 | [garde-capture.sh](assistant-complet/scripts/garde-capture.sh), [garde-playwright.sh](assistant-complet/scripts/garde-playwright.sh), [garde-pkill.sh](assistant-complet/scripts/garde-pkill.sh) | Évitent trois erreurs techniques qui revenaient sans cesse. |
 | [teste-gardes.py](assistant-complet/scripts/teste-gardes.py) | Rejoue 84 cas connus pour vérifier que les garde-fous marchent encore. |
-
-</details>
-
-<a id="pole-nuit"></a>
-<details>
-<summary><b>Nuit et matin</b> (6) : Ce que l'assistant fait seul pendant que tu dors. Facultatif, consomme ton abonnement.</summary>
-
-| Outil | À quoi ça sert |
-|---|---|
-| [audit.sh](assistant-complet/scripts/audit.sh), [audit-prompt.md](assistant-complet/scripts/audit-prompt.md) | 5 h : relit les conversations de la veille et corrige ses notes. |
-| [outillage.sh](assistant-complet/scripts/outillage.sh), [outillage-prompt.md](assistant-complet/scripts/outillage-prompt.md) | Construit l'outil qui manquait, le vérifie, annule tout si ça casse. |
-| [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 h : cherche ce qui t'aurait aidé la veille. |
-| [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installe une proposition de la veille quand tu touches le bouton. |
-| [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7 h 30, jours ouvrés : un mail avec l'état de tes dossiers et une idée. |
-| [crontab.exemple](assistant-complet/outils/crontab.exemple) | Les horaires de toutes ces tâches, à copier. |
 
 </details>
 
