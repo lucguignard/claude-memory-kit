@@ -76,7 +76,7 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 
 <a id="pole-agents"></a>
 <details>
-<summary><b>Agents</b> (17) : Des Claude avec une mission et des outils limités : appelés à la demande, à heure fixe, à plusieurs, ou derrière une appli.</summary>
+<summary><b>Agents</b> (18) : Des Claude avec une mission et des outils limités : appelés à la demande, à heure fixe, à plusieurs, ou derrière une appli.</summary>
 
 **À la demande, pendant une conversation.** Pour en prendre un seul : copie son fichier dans le dossier `.claude/agents/` de ton projet.
 
@@ -95,6 +95,7 @@ Ouvre un thème pour voir ses outils ; chaque nom mène au fichier. Les deux der
 | [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 h : cherche ce qui t'aurait aidé la veille. |
 | [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installe une proposition de la veille quand tu touches le bouton. |
 | [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7 h 30, jours ouvrés : un mail avec l'état de tes dossiers et une idée. |
+| [equipe](assistant-complet/outils/equipe/LISEZMOI.md), [equipe.sh](assistant-complet/outils/equipe/equipe.sh) | Une équipe à toi : un agent par poste, à la suite, chacun lit le travail du précédent, puis un seul bilan. Trois postes d'exemple à remplacer. |
 | [crontab.exemple](assistant-complet/outils/crontab.exemple) | Les horaires de toutes ces tâches, à copier. |
 
 **Lancés par un skill**, à plusieurs ou à part de la conversation. Ces skills sont aussi rangés dans leur thème.

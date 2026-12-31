@@ -6,6 +6,8 @@ Trois rendez-vous, tous facultatifs, lancés par cron (`outils/crontab.exemple`)
 - **Veille, 6 h** : cherche les nouveautés utiles. Voir `applis/veille/LISEZMOI.md`.
 - **Point du matin, 7 h 30** : un mail avec la journée et quelques idées. Voir `Pro/point-du-matin/LISEZMOI.md`.
 
+Tu peux aussi monter ta propre équipe d'agents, avec un poste chacun : voir [outils/equipe](../outils/equipe/LISEZMOI.md).
+
 ## Le jeton
 
 Une tâche cron n'a pas ta session ouverte. Lance `claude setup-token` (jeton valable un an), puis :

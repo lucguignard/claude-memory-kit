@@ -30,6 +30,9 @@ Ceux marqués **sudo** modifient le système : lis-les avant de les lancer.
 | `energie/turbo-off.sh`, `turbo-on.sh`, `turbo-essai.sh` | **sudo** : turbo du processeur Intel (TLP pour les deux premiers) |
 | `ecran-partage/deskflow-*.sh` | Un clavier et une souris pour plusieurs ordinateurs (Linux : **sudo**) |
 
+## Une équipe d'agents (`equipe/`)
+Plusieurs Claude travaillent à la suite, chacun à son poste, et te rendent un seul bilan. Modèle à remplir : [equipe/LISEZMOI.md](equipe/LISEZMOI.md).
+
 ## Réseau (`reseau/`)
 `lag.sh` note chaque seconde la réponse de la box et d'Internet, pour savoir d'où vient un ralentissement. `surveille.sh` tourne deux jours et ne note que les incidents.
 

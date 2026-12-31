@@ -98,7 +98,7 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 
 <a id="area-agents"></a>
 <details>
-<summary><b>Agents</b> (17): Claudes with one mission and limited tools: called on demand, on a schedule, several at once, or behind an app.</summary>
+<summary><b>Agents</b> (18): Claudes with one mission and limited tools: called on demand, on a schedule, several at once, or behind an app.</summary>
 
 **On demand, during a conversation.** To take just one: copy its file into your project's `.claude/agents/` folder.
 
@@ -117,6 +117,7 @@ Open a theme to see its tools; each name links to the file. The last two themes 
 | [veille.sh](assistant-complet/scripts/veille.sh), [veille-prompt.md](assistant-complet/scripts/veille-prompt.md) | 6 am: looks for what would have helped you yesterday. |
 | [veille-installe.sh](assistant-complet/scripts/veille-installe.sh), [veille-installe-prompt.md](assistant-complet/scripts/veille-installe-prompt.md) | Installs one of the suggestions when you tap the button. |
 | [point-du-matin.sh](assistant-complet/scripts/point-du-matin.sh), [point-du-matin-mail.py](assistant-complet/scripts/point-du-matin-mail.py), [point-du-matin-prompt.md](assistant-complet/scripts/point-du-matin-prompt.md) | 7:30 am on workdays: an email with the state of your projects and one idea. |
+| [equipe](assistant-complet/outils/equipe/LISEZMOI.md), [equipe.sh](assistant-complet/outils/equipe/equipe.sh) | A team of your own: one agent per role, in turn, each reading the previous one's work, then a single report. Three sample roles to replace (in French). |
 | [crontab.exemple](assistant-complet/outils/crontab.exemple) | The schedule of all these jobs, ready to copy. |
 
 **Started by a skill**, several at once or apart from the conversation. These skills are also listed under their own theme.
